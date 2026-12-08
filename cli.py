@@ -203,6 +203,12 @@ def cmd_expert_analyze(args) -> int:
     return 0
 
 
+def cmd_import_oval(args) -> int:
+    from vulnerability.oval_importer import import_oval
+    print(json.dumps(import_oval(_db(args), args.file, args.asset_id), indent=2))
+    return 0
+
+
 def cmd_score(args) -> int:
     from risk.risk_score import score_asset
     db = _db(args)
@@ -313,6 +319,10 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--answers", required=True)
     s.add_argument("--key", required=True)
     s.set_defaults(fn=cmd_expert_analyze)
+    s = sub.add_parser("import-oval", help="import Ubuntu OVAL results (oscap oval eval --results)")
+    s.add_argument("--asset-id", required=True)
+    s.add_argument("--file", required=True)
+    s.set_defaults(fn=cmd_import_oval)
     s = sub.add_parser("score")
     s.add_argument("--asset-id", required=True)
     s.set_defaults(fn=cmd_score)

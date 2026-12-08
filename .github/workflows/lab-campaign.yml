@@ -1,0 +1,101 @@
+name: lab-campaign
+
+# Controlled experiment on GitHub-hosted Ubuntu 24.04 virtual machines.
+# Each matrix job is one lab host: hardened to a compliant baseline, then given
+# scheduled, logged misconfigurations while the framework collects evidence.
+# The analyze job replays everything, scores detections against the ground-truth
+# log and pushes data + results to a branch named lab-results-<run number>.
+
+on:
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: "Campaign length per host (minutes)"
+        default: "120"
+      hosts:
+        description: "Number of lab hosts (1-12)"
+        default: "12"
+      seed:
+        description: "Random seed for the injection schedule"
+        default: "2026"
+
+permissions:
+  contents: write
+
+env:
+  OPA_VERSION: "1.4.2"
+
+jobs:
+  matrix:
+    runs-on: ubuntu-24.04
+    outputs:
+      hosts: ${{ steps.m.outputs.hosts }}
+    steps:
+      - id: m
+        run: |
+          n=${{ inputs.hosts }}
+          echo "hosts=$(python3 -c "import json;print(json.dumps([f'lab-{i:02d}' for i in range(1, min(12, max(1, $n)) + 1)]))")" >> "$GITHUB_OUTPUT"
+
+  host:
+    needs: matrix
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        host: ${{ fromJSON(needs.matrix.outputs.hosts) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install OPA
+        run: |
+          curl -sSL -o opa "https://github.com/open-policy-agent/opa/releases/download/v${OPA_VERSION}/opa_linux_amd64_static"
+          chmod 755 opa && sudo mv opa /usr/local/bin/opa
+      - name: Run lab host
+        run: sudo -E bash lab/ci/run_host.sh "${{ matrix.host }}" "${{ inputs.minutes }}" "${{ inputs.seed }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lab-data-${{ matrix.host }}
+          path: lab_data/
+          retention-days: 90
+
+  analyze:
+    needs: host
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Install OPA
+        run: |
+          curl -sSL -o opa "https://github.com/open-policy-agent/opa/releases/download/v${OPA_VERSION}/opa_linux_amd64_static"
+          chmod 755 opa && sudo mv opa /usr/local/bin/opa
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: lab-data-*
+          merge-multiple: true
+          path: lab_data
+      - name: Build database and evaluate
+        env:
+          RDF_ASSET_POLICY: lab/config/asset_policy.ci.json
+        run: |
+          DB=data/lab.sqlite3
+          rm -f $DB
+          python cli.py --db $DB init-db
+          python cli.py --db $DB fetch-intel --kind kev epss --dir data/intel \
+            || python cli.py --db $DB import-intel --kind kev --file sample_data/threat_intel/known_exploited_vulnerabilities.json
+          python cli.py --db $DB ingest --data-dir lab_data | tee lab_data/meta/ingest.json || true
+          python cli.py --db $DB evaluate-lab --truth-dir lab_data/truth --interval 2 --out evaluation/results/lab
+          python cli.py --db $DB build-site --out docs/lab/index.html
+          cat evaluation/results/lab/real_eval.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Push data and results
+        run: |
+          git config user.name "jayveerv"
+          git config user.email "jayveervasava0710@gmail.com"
+          git checkout -b "lab-results-${{ github.run_number }}"
+          git add -f lab_data data/lab.sqlite3 evaluation/results/lab docs/lab
+          git commit -qm "Lab run ${{ github.run_number }}: ${{ inputs.hosts }} hosts x ${{ inputs.minutes }} min (seed ${{ inputs.seed }})"
+          git push origin "lab-results-${{ github.run_number }}"

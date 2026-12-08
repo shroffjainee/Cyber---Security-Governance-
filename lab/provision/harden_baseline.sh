@@ -18,7 +18,7 @@ log() { echo "[harden] $*"; }
 
 log "packages"
 apt-get update -q
-apt-get -y -q upgrade
+apt-get -y -q -o Dpkg::Options::=--force-confold upgrade
 apt-get -y -q install openssh-server ufw libpam-pwquality unattended-upgrades auditd audispd-plugins \
   apparmor apparmor-utils rsyslog cron sudo systemd-timesyncd python3 python3-jsonschema vsftpd
 systemctl disable --now vsftpd            # installed but off: SVC-001 injection starts it
@@ -39,7 +39,7 @@ EOF
 chown root:root /etc/ssh/sshd_config /etc/ssh/sshd_config.d/*.conf
 chmod 600 /etc/ssh/sshd_config /etc/ssh/sshd_config.d/*.conf
 sshd -t
-systemctl reload ssh
+systemctl reload-or-restart ssh 2>/dev/null || systemctl restart ssh.socket 2>/dev/null || true
 
 log "FW-001"
 ufw default deny incoming

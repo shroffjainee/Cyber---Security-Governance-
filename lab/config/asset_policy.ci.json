@@ -1,0 +1,198 @@
+{
+  "_comment": "CI LAB configuration: 12 GitHub-hosted Ubuntu 24.04 virtual machines (one per workflow job), hardened to a compliant baseline, then given scheduled, logged misconfigurations. Roles and criticality are assigned for the experiment. The runner account's NOPASSWD sudo rule (needed by GitHub Actions) is a documented lab exception.",
+  "assets": [
+    {
+      "asset_id": "lab-01",
+      "hostname": null,
+      "ip_address": null,
+      "criticality": "Critical",
+      "description": "Public web server (lab role)"
+    },
+    {
+      "asset_id": "lab-02",
+      "hostname": null,
+      "ip_address": null,
+      "criticality": "Critical",
+      "description": "Payment API server (lab role)"
+    },
+    {
+      "asset_id": "lab-03",
+      "hostname": null,
+      "ip_address": null,
+      "criticality": "High",
+      "description": "Database server (lab role)"
+    },
+    {
+      "asset_id": "lab-04",
+      "hostname": null,
+      "ip_address": null,
+      "criticality": "High",
+      "description": "Authentication server (lab role)"
+    },
+    {
+      "asset_id": "lab-05",
+      "hostname": null,
+      "ip_address": null,
+      "criticality": "High",
+      "description": "File server (lab role)"
+    },
+    {
+      "asset_id": "lab-06",
+      "hostname": null,
+      "ip_address": null,
+      "criticality": "Medium",
+      "description": "Internal web app (lab role)"
+    },
+    {
+      "asset_id": "lab-07",
+      "hostname": null,
+      "ip_address": null,
+      "criticality": "Medium",
+      "description": "Build server (lab role)"
+    },
+    {
+      "asset_id": "lab-08",
+      "hostname": null,
+      "ip_address": null,
+      "criticality": "Medium",
+      "description": "Monitoring server (lab role)"
+    },
+    {
+      "asset_id": "lab-09",
+      "hostname": null,
+      "ip_address": null,
+      "criticality": "Medium",
+      "description": "Mail relay (lab role)"
+    },
+    {
+      "asset_id": "lab-10",
+      "hostname": null,
+      "ip_address": null,
+      "criticality": "Low",
+      "description": "Developer sandbox (lab role)"
+    },
+    {
+      "asset_id": "lab-11",
+      "hostname": null,
+      "ip_address": null,
+      "criticality": "Low",
+      "description": "Test server (lab role)"
+    },
+    {
+      "asset_id": "lab-12",
+      "hostname": null,
+      "ip_address": null,
+      "criticality": "Low",
+      "description": "Training VM (lab role)"
+    }
+  ],
+  "policy_params": {
+    "ssh_allowed_permit_root_login": [
+      "no"
+    ],
+    "ssh_password_authentication_allowed": false,
+    "ssh_absent_is_compliant": true,
+    "firewall_tool": "ufw",
+    "firewall_allowed_default_incoming": [
+      "deny",
+      "reject"
+    ],
+    "services_denylist": [
+      "telnet",
+      "telnetd",
+      "inetutils-telnetd",
+      "rsh",
+      "rlogin",
+      "rexec",
+      "vsftpd",
+      "proftpd",
+      "pure-ftpd",
+      "tftpd-hpa",
+      "xinetd",
+      "avahi-daemon",
+      "cups",
+      "cups-browsed",
+      "snmpd",
+      "rpcbind",
+      "nfs-server",
+      "smbd",
+      "nmbd",
+      "slapd",
+      "isc-dhcp-server",
+      "squid",
+      "dovecot"
+    ],
+    "services_allowlist_mode": false,
+    "services_allowlist": [],
+    "file_baseline": {
+      "/etc/passwd": {
+        "owner": "root",
+        "groups": [
+          "root"
+        ],
+        "max_mode": "0644"
+      },
+      "/etc/shadow": {
+        "owner": "root",
+        "groups": [
+          "root",
+          "shadow"
+        ],
+        "max_mode": "0640"
+      },
+      "/etc/group": {
+        "owner": "root",
+        "groups": [
+          "root"
+        ],
+        "max_mode": "0644"
+      },
+      "/etc/gshadow": {
+        "owner": "root",
+        "groups": [
+          "root",
+          "shadow"
+        ],
+        "max_mode": "0640"
+      }
+    },
+    "password_min_length": 14,
+    "password_min_classes": 3,
+    "password_max_days": 365,
+    "password_min_days": 1,
+    "lockout_max_deny": 5,
+    "lockout_min_unlock_time": 900,
+    "updates_require_security_origin": true,
+    "updates_require_timer": true,
+    "ssh_max_auth_tries": 4,
+    "ssh_max_login_grace_time": 60,
+    "ssh_max_client_alive_interval": 900,
+    "kernel_ip_forward_allowed": false,
+    "fs_unused_modules": [
+      "cramfs",
+      "freevxfs",
+      "hfs",
+      "hfsplus",
+      "jffs2",
+      "udf"
+    ],
+    "tmp_required_options": [
+      "nodev",
+      "nosuid",
+      "noexec"
+    ],
+    "user_min_umask": "027",
+    "shell_max_tmout": 900,
+    "pkg_max_pending_security": 0,
+    "banner_required": true,
+    "pkg_max_lists_age_days": 7,
+    "sudo_nopasswd_allowed": [
+      "runner",
+      "vagrant"
+    ]
+  },
+  "collector": {
+    "command_timeout_seconds": 15,
+    "max_file_bytes": 1048576
+  }
+}

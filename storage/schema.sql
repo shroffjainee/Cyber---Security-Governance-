@@ -99,7 +99,7 @@ CREATE TABLE IF NOT EXISTS vulnerability_scans (
     source_report_id TEXT,
     source_file      TEXT NOT NULL,
     file_sha256      TEXT NOT NULL UNIQUE,
-    report_format    TEXT NOT NULL CHECK (report_format IN ('GREENBONE_XML','GREENBONE_CSV')),
+    report_format    TEXT NOT NULL CHECK (report_format IN ('GREENBONE_XML','GREENBONE_CSV','UBUNTU_OVAL')),
     scanner_version  TEXT,
     scan_started_at  TEXT,
     scan_ended_at    TEXT,

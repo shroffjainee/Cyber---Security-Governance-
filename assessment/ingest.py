@@ -5,6 +5,7 @@ Layout (what the lab cron jobs write):
     lab_data/
       evidence/<asset_id>/<YYYYmmddTHHMMSSZ>.json     collector output (cli.py collect)
       greenbone/<asset_id>/<anything>.xml|csv         exported Greenbone reports
+      oval/<asset_id>/<YYYYmmddTHHMMSSZ>.xml          Ubuntu OVAL results (oscap oval eval --results)
       truth/<asset_id>.csv                            ground truth (lab/campaign.py)
 
 Every file is processed once (its SHA-256 is remembered in the
@@ -51,7 +52,13 @@ def _items(data_dir: Path, asset_id: str) -> list[tuple[datetime, str, Path]]:
     for f in sorted((data_dir / "greenbone" / asset_id).glob("*")):
         if f.suffix.lower() in (".xml", ".csv"):
             items.append((datetime.fromtimestamp(f.stat().st_mtime, timezone.utc), "greenbone", f))
-    return sorted(items, key=lambda x: (x[0], x[1] != "greenbone"))
+    for f in sorted((data_dir / "oval" / asset_id).glob("*.xml")):
+        try:
+            ts = datetime.strptime(f.stem[:16], "%Y%m%dT%H%M%SZ").replace(tzinfo=timezone.utc)
+        except ValueError:
+            ts = datetime.fromtimestamp(f.stat().st_mtime, timezone.utc)
+        items.append((ts, "oval", f))
+    return sorted(items, key=lambda x: (x[0], x[1] == "evidence"))
 
 
 def ingest(db: Database, cfg: dict[str, Any], model: dict[str, Any], data_dir: str | Path,
@@ -78,6 +85,10 @@ def ingest(db: Database, cfg: dict[str, Any], model: dict[str, Any], data_dir: s
                         raise ValueError(f"evidence is for {doc['asset']['asset_id']}, folder says {asset_id}")
                     store_evidence_assessment(db, doc, runner)
                     summary["evidence"] += 1
+                elif kind == "oval":
+                    from vulnerability.oval_importer import import_oval
+                    import_oval(db, path, asset_id, "HOST")
+                    summary["oval"] = summary.get("oval", 0) + 1
                 else:
                     import_report(db, path, asset_id, "HOST")
                     summary["greenbone"] += 1

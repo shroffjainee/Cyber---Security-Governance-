@@ -86,7 +86,7 @@ def make_plan(asset_id: str, start: datetime, days: float, seed: int, warmup_h: 
         else:
             inj, kind = order.pop(), "FAULT"
         hold = timedelta(hours=rng.uniform(*hold_h))
-        if t + hold > end - timedelta(hours=1):
+        if t + hold > end - timedelta(hours=min(1.0, days * 24 * 0.05)):
             break
         n += 1
         episodes.append({"episode_id": f"{asset_id}-E{n:03d}", "injection_id": inj, "kind": kind,
@@ -94,10 +94,11 @@ def make_plan(asset_id: str, start: datetime, days: float, seed: int, warmup_h: 
         if kind == "FAULT" and rng.random() < overlap_p and order:
             # a second, different fault starts while the first is active
             inj2 = order.pop()
-            t2 = t + timedelta(hours=rng.uniform(0.5, hold.total_seconds() / 3600 * 0.6))
+            t2 = t + hold * rng.uniform(0.2, 0.6)
             n += 1
             episodes.append({"episode_id": f"{asset_id}-E{n:03d}", "injection_id": inj2, "kind": "FAULT",
-                             "apply_at": iso(t2), "revert_at": iso(t + hold + timedelta(hours=rng.uniform(0.5, 2)))})
+                             "apply_at": iso(t2), "revert_at": iso(min(t + hold + hold * rng.uniform(0.2, 0.8),
+                                                                       end - timedelta(minutes=1)))})
         t = parse(episodes[-1]["revert_at"]) + timedelta(hours=rng.uniform(*gap_h))
     return {"asset_id": asset_id, "seed": seed, "start": iso(start), "end": iso(end), "episodes": episodes,
             "generator": "lab/campaign.py make_plan v1"}
@@ -179,6 +180,11 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--exclude", nargs="*", default=[], help="injection ids to leave out (e.g. not supported on this VM)")
     s.add_argument("--out", required=True)
     s.add_argument("--no-preflight", action="store_true", help="plan for another machine: skip local support checks")
+    s.add_argument("--hold-min", type=float, default=60, help="minimum fault duration, minutes")
+    s.add_argument("--hold-max", type=float, default=240)
+    s.add_argument("--gap-min", type=float, default=30, help="minimum pause between episodes, minutes")
+    s.add_argument("--gap-max", type=float, default=120)
+    s.add_argument("--warmup-min", type=float, default=180, help="compliant period before the first fault, minutes")
     for name in ("tick", "status", "revert-all"):
         s = sub.add_parser(name)
         s.add_argument("--plan", required=True)
@@ -191,7 +197,9 @@ def main(argv: list[str] | None = None) -> int:
         skipped = {} if args.no_preflight else preflight(Host())
         for k, why in skipped.items():
             print(f"excluded {k}: {why}")
-        plan = make_plan(args.asset_id, start, args.days, args.seed, exclude=list(args.exclude) + list(skipped))
+        plan = make_plan(args.asset_id, start, args.days, args.seed, warmup_h=args.warmup_min / 60,
+                         hold_h=(args.hold_min / 60, args.hold_max / 60), gap_h=(args.gap_min / 60, args.gap_max / 60),
+                         exclude=list(args.exclude) + list(skipped))
         plan["excluded"] = {**{k: "excluded by operator" for k in args.exclude}, **skipped}
         Path(args.out).write_text(json.dumps(plan, indent=1))
         print(f"{len(plan['episodes'])} episodes from {plan['start']} to {plan['end']} -> {args.out}")
