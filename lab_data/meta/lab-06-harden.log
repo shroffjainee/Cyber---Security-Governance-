@@ -1,0 +1,610 @@
+[harden] packages
+Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+Hit:2 http://azure.archive.ubuntu.com/ubuntu noble InRelease
+Get:6 https://packages.microsoft.com/ubuntu/24.04/prod noble InRelease [3600 B]
+Get:3 http://azure.archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]
+Get:4 http://azure.archive.ubuntu.com/ubuntu noble-backports InRelease [126 kB]
+Get:5 http://azure.archive.ubuntu.com/ubuntu noble-security InRelease [126 kB]
+Get:7 https://packages.microsoft.com/ubuntu/24.04/prod noble/main arm64 Packages [833 kB]
+Get:8 https://packages.microsoft.com/ubuntu/24.04/prod noble/main amd64 Packages [911 kB]
+Get:9 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1549 kB]
+Get:10 http://azure.archive.ubuntu.com/ubuntu noble-updates/main Translation-en [329 kB]
+Get:11 http://azure.archive.ubuntu.com/ubuntu noble-updates/universe amd64 Packages [1757 kB]
+Get:12 http://azure.archive.ubuntu.com/ubuntu noble-updates/universe Translation-en [363 kB]
+Get:13 http://azure.archive.ubuntu.com/ubuntu noble-updates/restricted amd64 Packages [2082 kB]
+Get:14 http://azure.archive.ubuntu.com/ubuntu noble-updates/restricted Translation-en [471 kB]
+Get:15 http://azure.archive.ubuntu.com/ubuntu noble-updates/multiverse amd64 Packages [50.7 kB]
+Get:16 http://azure.archive.ubuntu.com/ubuntu noble-updates/multiverse Translation-en [14.9 kB]
+Get:17 http://azure.archive.ubuntu.com/ubuntu noble-backports/universe amd64 Packages [31.2 kB]
+Get:18 http://azure.archive.ubuntu.com/ubuntu noble-security/main amd64 Packages [1274 kB]
+Get:19 http://azure.archive.ubuntu.com/ubuntu noble-security/main Translation-en [254 kB]
+Get:20 http://azure.archive.ubuntu.com/ubuntu noble-security/universe amd64 Packages [1284 kB]
+Get:21 http://azure.archive.ubuntu.com/ubuntu noble-security/universe Translation-en [272 kB]
+Get:22 http://azure.archive.ubuntu.com/ubuntu noble-security/restricted amd64 Packages [1916 kB]
+Get:23 http://azure.archive.ubuntu.com/ubuntu noble-security/restricted Translation-en [435 kB]
+Get:24 http://azure.archive.ubuntu.com/ubuntu noble-security/multiverse amd64 Packages [54.3 kB]
+Get:25 http://azure.archive.ubuntu.com/ubuntu noble-security/multiverse Translation-en [13.2 kB]
+Fetched 14.3 MB in 1s (11.7 MB/s)
+Reading package lists...
+Reading package lists...
+Building dependency tree...
+Reading state information...
+Calculating upgrade...
+The following packages will be upgraded:
+  bsdextrautils bsdutils ca-certificates eject fdisk firefox icu-devtools jq
+  kubectl libasound2-data libasound2t64 libblkid1 libevent-core-2.1-7t64
+  libevent-pthreads-2.1-7t64 libexpat1 libexpat1-dev libfdisk1 libgpgme11t64
+  libharfbuzz0b libicu-dev libicu74 libjq1 libmount1 libmysqlclient-dev
+  libmysqlclient21 libnftables1 libnghttp2-14 libopeniscsiusr libopenjp2-7
+  libparted2t64 libpython3.12-dev libpython3.12-minimal libpython3.12-stdlib
+  libpython3.12t64 libsasl2-2 libsasl2-modules libsasl2-modules-db libslang2
+  libsmartcols1 libsqlite3-0 libsqlite3-dev libssl-dev libssl3t64 libtiff6
+  libuuid1 libwbclient0 libzstd-dev libzstd1 linux-cloud-tools-common
+  linux-libc-dev linux-tools-common mount mysql-client mysql-client-8.0
+  mysql-client-core-8.0 mysql-server mysql-server-8.0 mysql-server-core-8.0
+  nftables open-iscsi openssl parted powershell python3.12 python3.12-dev
+  python3.12-minimal python3.12-venv rsync rsyslog sqlite3 util-linux
+  uuid-runtime zip zstd
+74 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.
+Need to get 173 MB of archives.
+After this operation, 219 MB disk space will be freed.
+Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+Get:2 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 bsdutils amd64 1:2.39.3-9ubuntu6.7 [96.8 kB]
+Get:3 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 util-linux amd64 2.39.3-9ubuntu6.7 [1128 kB]
+Get:74 https://packages.microsoft.com/ubuntu/24.04/prod noble/main amd64 powershell amd64 7.7.0-1.deb [56.6 MB]
+Get:4 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 mount amd64 2.39.3-9ubuntu6.7 [118 kB]
+Get:5 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libexpat1-dev amd64 2.6.1-2ubuntu0.9 [153 kB]
+Get:6 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libexpat1 amd64 2.6.1-2ubuntu0.9 [104 kB]
+Get:7 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 python3.12-dev amd64 3.12.3-1ubuntu0.18 [498 kB]
+Get:8 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libpython3.12-dev amd64 3.12.3-1ubuntu0.18 [5684 kB]
+Get:9 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libpython3.12t64 amd64 3.12.3-1ubuntu0.18 [2346 kB]
+Get:10 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libssl-dev amd64 3.0.13-0ubuntu3.18 [2410 kB]
+Get:11 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libssl3t64 amd64 3.0.13-0ubuntu3.18 [1945 kB]
+Get:12 http://azure.archive.ubuntu.com/ubuntu noble-updates/universe amd64 python3.12-venv amd64 3.12.3-1ubuntu0.18 [5682 B]
+Get:13 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 python3.12 amd64 3.12.3-1ubuntu0.18 [651 kB]
+Get:14 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libpython3.12-stdlib amd64 3.12.3-1ubuntu0.18 [2071 kB]
+Get:15 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 python3.12-minimal amd64 3.12.3-1ubuntu0.18 [2338 kB]
+Get:16 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libpython3.12-minimal amd64 3.12.3-1ubuntu0.18 [840 kB]
+Get:17 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libsqlite3-dev amd64 3.45.1-1ubuntu2.12 [912 kB]
+Get:18 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 sqlite3 amd64 3.45.1-1ubuntu2.12 [144 kB]
+Get:19 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libsqlite3-0 amd64 3.45.1-1ubuntu2.12 [703 kB]
+Get:75 https://packages.microsoft.com/ubuntu/24.04/prod noble/main amd64 kubectl amd64 1.37.3-ubuntu24.04u2 [36.3 MB]
+Get:20 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libzstd-dev amd64 1.5.5+dfsg2-2ubuntu0.1 [364 kB]
+Get:21 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libzstd1 amd64 1.5.5+dfsg2-2ubuntu0.1 [300 kB]
+Get:22 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 rsync amd64 3.2.8-0ubuntu0.24.04.1 [482 kB]
+Get:23 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libsmartcols1 amd64 2.39.3-9ubuntu6.7 [66.5 kB]
+Get:24 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libuuid1 amd64 2.39.3-9ubuntu6.7 [36.7 kB]
+Get:25 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 uuid-runtime amd64 2.39.3-9ubuntu6.7 [33.1 kB]
+Get:26 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 firefox amd64 1:1snap1-0ubuntu5 [77.3 kB]
+Get:27 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 mysql-client-core-8.0 amd64 8.0.46-0ubuntu0.24.04.6 [2642 kB]
+Get:28 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 mysql-client-8.0 amd64 8.0.46-0ubuntu0.24.04.6 [22.5 kB]
+Get:29 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libevent-pthreads-2.1-7t64 amd64 2.1.12-stable-9ubuntu2.3 [7984 B]
+Get:30 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libevent-core-2.1-7t64 amd64 2.1.12-stable-9ubuntu2.3 [92.0 kB]
+Get:31 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libicu-dev amd64 74.2-1ubuntu3.3 [11.9 MB]
+Get:32 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 icu-devtools amd64 74.2-1ubuntu3.3 [212 kB]
+Get:33 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libicu74 amd64 74.2-1ubuntu3.3 [10.9 MB]
+Get:34 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 mysql-server-8.0 amd64 8.0.46-0ubuntu0.24.04.6 [1444 kB]
+Get:35 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 mysql-server-core-8.0 amd64 8.0.46-0ubuntu0.24.04.6 [17.6 MB]
+Get:36 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libopeniscsiusr amd64 2.1.9-3ubuntu5.6 [50.0 kB]
+Get:37 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libblkid1 amd64 2.39.3-9ubuntu6.7 [125 kB]
+Get:38 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libmount1 amd64 2.39.3-9ubuntu6.7 [134 kB]
+Get:39 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 open-iscsi amd64 2.1.9-3ubuntu5.6 [329 kB]
+Get:40 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 openssl amd64 3.0.13-0ubuntu3.18 [1002 kB]
+Get:41 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 ca-certificates all 20261130ubuntu0.24.04.1 [131 kB]
+Get:42 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 eject amd64 2.39.3-9ubuntu6.7 [26.3 kB]
+Get:43 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libfdisk1 amd64 2.39.3-9ubuntu6.7 [146 kB]
+Get:44 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libslang2 amd64 2.3.3-3ubuntu0.1 [506 kB]
+Get:45 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 rsyslog amd64 8.2312.0-3ubuntu9.6 [513 kB]
+Get:46 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 bsdextrautils amd64 2.39.3-9ubuntu6.7 [73.7 kB]
+Get:47 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 nftables amd64 1.0.9-1ubuntu0.2 [69.8 kB]
+Get:48 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libnftables1 amd64 1.0.9-1ubuntu0.2 [359 kB]
+Get:49 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libnghttp2-14 amd64 1.59.0-1ubuntu0.5 [74.7 kB]
+Get:50 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 parted amd64 3.6-4ubuntu0.1 [43.3 kB]
+Get:51 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libparted2t64 amd64 3.6-4ubuntu0.1 [154 kB]
+Get:52 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 fdisk amd64 2.39.3-9ubuntu6.7 [121 kB]
+Get:53 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 jq amd64 1.7.1-3ubuntu0.24.04.3 [65.8 kB]
+Get:54 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libjq1 amd64 1.7.1-3ubuntu0.24.04.3 [143 kB]
+Get:55 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libasound2t64 amd64 1.2.11-1ubuntu0.6 [397 kB]
+Get:56 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libasound2-data all 1.2.11-1ubuntu0.6 [21.8 kB]
+Get:57 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libgpgme11t64 amd64 1.18.0-4.1ubuntu4.1 [136 kB]
+Get:58 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libharfbuzz0b amd64 8.3.0-2ubuntu0.1 [469 kB]
+Get:59 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libmysqlclient-dev amd64 8.0.46-0ubuntu0.24.04.6 [1592 kB]
+Get:60 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libmysqlclient21 amd64 8.0.46-0ubuntu0.24.04.6 [1256 kB]
+Get:61 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libsasl2-modules-db amd64 2.1.28+dfsg1-5ubuntu3.2 [20.5 kB]
+Get:62 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libsasl2-2 amd64 2.1.28+dfsg1-5ubuntu3.2 [53.2 kB]
+Get:63 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libsasl2-modules amd64 2.1.28+dfsg1-5ubuntu3.2 [70.1 kB]
+Get:64 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libtiff6 amd64 4.5.1+git230720-4ubuntu2.7 [201 kB]
+Get:65 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libwbclient0 amd64 2:4.19.5+dfsg-4ubuntu9.9 [72.7 kB]
+Get:66 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 linux-cloud-tools-common all 6.8.0-155.155 [241 kB]
+Get:67 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 linux-libc-dev amd64 6.8.0-155.155 [1634 kB]
+Get:68 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 linux-tools-common all 6.8.0-155.155 [473 kB]
+Get:69 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 mysql-client all 8.0.46-0ubuntu0.24.04.6 [9416 B]
+Get:70 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 mysql-server all 8.0.46-0ubuntu0.24.04.6 [9524 B]
+Get:71 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 zip amd64 3.0-13ubuntu0.3 [176 kB]
+Get:72 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 zstd amd64 1.5.5+dfsg2-2ubuntu0.1 [645 kB]
+Get:73 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libopenjp2-7 amd64 2.5.0-2ubuntu0.6 [174 kB]
+Preconfiguring packages ...
+Fetched 173 MB in 2s (107 MB/s)
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 217194 files and directories currently installed.)
+Preparing to unpack .../bsdutils_1%3a2.39.3-9ubuntu6.7_amd64.deb ...
+Unpacking bsdutils (1:2.39.3-9ubuntu6.7) over (1:2.39.3-9ubuntu6.6) ...
+Setting up bsdutils (1:2.39.3-9ubuntu6.7) ...
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 217194 files and directories currently installed.)
+Preparing to unpack .../util-linux_2.39.3-9ubuntu6.7_amd64.deb ...
+Unpacking util-linux (2.39.3-9ubuntu6.7) over (2.39.3-9ubuntu6.6) ...
+Setting up util-linux (2.39.3-9ubuntu6.7) ...
+fstrim.service is a disabled or a static unit not running, not starting it.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 217194 files and directories currently installed.)
+Preparing to unpack .../0-mount_2.39.3-9ubuntu6.7_amd64.deb ...
+Unpacking mount (2.39.3-9ubuntu6.7) over (2.39.3-9ubuntu6.6) ...
+Preparing to unpack .../1-libexpat1-dev_2.6.1-2ubuntu0.9_amd64.deb ...
+Unpacking libexpat1-dev:amd64 (2.6.1-2ubuntu0.9) over (2.6.1-2ubuntu0.7) ...
+Preparing to unpack .../2-libexpat1_2.6.1-2ubuntu0.9_amd64.deb ...
+Unpacking libexpat1:amd64 (2.6.1-2ubuntu0.9) over (2.6.1-2ubuntu0.7) ...
+Preparing to unpack .../3-python3.12-dev_3.12.3-1ubuntu0.18_amd64.deb ...
+Unpacking python3.12-dev (3.12.3-1ubuntu0.18) over (3.12.3-1ubuntu0.17) ...
+Preparing to unpack .../4-libpython3.12-dev_3.12.3-1ubuntu0.18_amd64.deb ...
+Unpacking libpython3.12-dev:amd64 (3.12.3-1ubuntu0.18) over (3.12.3-1ubuntu0.17) ...
+Preparing to unpack .../5-libpython3.12t64_3.12.3-1ubuntu0.18_amd64.deb ...
+Unpacking libpython3.12t64:amd64 (3.12.3-1ubuntu0.18) over (3.12.3-1ubuntu0.17) ...
+Preparing to unpack .../6-libssl-dev_3.0.13-0ubuntu3.18_amd64.deb ...
+Unpacking libssl-dev:amd64 (3.0.13-0ubuntu3.18) over (3.0.13-0ubuntu3.16) ...
+Preparing to unpack .../7-libssl3t64_3.0.13-0ubuntu3.18_amd64.deb ...
+Unpacking libssl3t64:amd64 (3.0.13-0ubuntu3.18) over (3.0.13-0ubuntu3.16) ...
+Setting up libssl3t64:amd64 (3.0.13-0ubuntu3.18) ...
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 217194 files and directories currently installed.)
+Preparing to unpack .../0-python3.12-venv_3.12.3-1ubuntu0.18_amd64.deb ...
+Unpacking python3.12-venv (3.12.3-1ubuntu0.18) over (3.12.3-1ubuntu0.17) ...
+Preparing to unpack .../1-python3.12_3.12.3-1ubuntu0.18_amd64.deb ...
+Unpacking python3.12 (3.12.3-1ubuntu0.18) over (3.12.3-1ubuntu0.17) ...
+Preparing to unpack .../2-libpython3.12-stdlib_3.12.3-1ubuntu0.18_amd64.deb ...
+Unpacking libpython3.12-stdlib:amd64 (3.12.3-1ubuntu0.18) over (3.12.3-1ubuntu0.17) ...
+Preparing to unpack .../3-python3.12-minimal_3.12.3-1ubuntu0.18_amd64.deb ...
+Unpacking python3.12-minimal (3.12.3-1ubuntu0.18) over (3.12.3-1ubuntu0.17) ...
+Preparing to unpack .../4-libpython3.12-minimal_3.12.3-1ubuntu0.18_amd64.deb ...
+Unpacking libpython3.12-minimal:amd64 (3.12.3-1ubuntu0.18) over (3.12.3-1ubuntu0.17) ...
+Preparing to unpack .../5-libsqlite3-dev_3.45.1-1ubuntu2.12_amd64.deb ...
+Unpacking libsqlite3-dev:amd64 (3.45.1-1ubuntu2.12) over (3.45.1-1ubuntu2.11) ...
+Preparing to unpack .../6-sqlite3_3.45.1-1ubuntu2.12_amd64.deb ...
+Unpacking sqlite3 (3.45.1-1ubuntu2.12) over (3.45.1-1ubuntu2.11) ...
+Preparing to unpack .../7-libsqlite3-0_3.45.1-1ubuntu2.12_amd64.deb ...
+Unpacking libsqlite3-0:amd64 (3.45.1-1ubuntu2.12) over (3.45.1-1ubuntu2.11) ...
+Preparing to unpack .../8-libzstd-dev_1.5.5+dfsg2-2ubuntu0.1_amd64.deb ...
+Unpacking libzstd-dev:amd64 (1.5.5+dfsg2-2ubuntu0.1) over (1.5.5+dfsg2-2build1.1) ...
+Preparing to unpack .../9-libzstd1_1.5.5+dfsg2-2ubuntu0.1_amd64.deb ...
+Unpacking libzstd1:amd64 (1.5.5+dfsg2-2ubuntu0.1) over (1.5.5+dfsg2-2build1.1) ...
+Setting up libzstd1:amd64 (1.5.5+dfsg2-2ubuntu0.1) ...
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 217194 files and directories currently installed.)
+Preparing to unpack .../rsync_3.2.8-0ubuntu0.24.04.1_amd64.deb ...
+Unpacking rsync (3.2.8-0ubuntu0.24.04.1) over (3.2.7-1ubuntu1.5) ...
+Preparing to unpack .../libsmartcols1_2.39.3-9ubuntu6.7_amd64.deb ...
+Unpacking libsmartcols1:amd64 (2.39.3-9ubuntu6.7) over (2.39.3-9ubuntu6.6) ...
+Setting up libsmartcols1:amd64 (2.39.3-9ubuntu6.7) ...
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 217194 files and directories currently installed.)
+Preparing to unpack .../libuuid1_2.39.3-9ubuntu6.7_amd64.deb ...
+Unpacking libuuid1:amd64 (2.39.3-9ubuntu6.7) over (2.39.3-9ubuntu6.6) ...
+Setting up libuuid1:amd64 (2.39.3-9ubuntu6.7) ...
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 217194 files and directories currently installed.)
+Preparing to unpack .../00-uuid-runtime_2.39.3-9ubuntu6.7_amd64.deb ...
+Unpacking uuid-runtime (2.39.3-9ubuntu6.7) over (2.39.3-9ubuntu6.6) ...
+Preparing to unpack .../01-firefox_1%3a1snap1-0ubuntu5_amd64.deb ...
+=> Installing the firefox snap
+==> Checking connectivity with the snap store
+==> Installing the firefox snap
+Ensure prerequisites for "firefox" are available                               /Ensure prerequisites for "firefox" are available                               -Ensure prerequisites for "firefox" are available                               \Ensure prerequisites for "firefox" are available                               |Ensure prerequisites for "firefox" are available                               /Ensure prerequisites for "firefox" are available                               -Ensure prerequisites for "firefox" are available                               \Ensure prerequisites for "firefox" are available                               |Ensure prerequisites for "firefox" are available                               /Ensure prerequisites for "firefox" are available                               -Ensure prerequisites for "firefox" are available                               \Ensure prerequisites for "firefox" are available                               |Ensure prerequisites for "firefox" are available                               /Ensure prerequisites for "firefox" are available                               -Download snap "snapd" (28332) from channel "stable"                            \Download snap "snapd" (28332) from channel "stable"                            |Download snap "snapd" (28332) from channel "stable"                            /Download snap "snapd" (28332) from channel "stable"                            -Download snap "snapd" (28332) from channel "stable"                            \Download snap "snapd" (28332) from channel "stable"                            |Download snap "snapd" (28332) from channel "stable"                            /Download snap "snapd" (28332) from channel "stable"                            -Download snap "snapd" (28332) from channel "stable"                            \Download snap "snapd" (28332) from channel "stable"                            |[?25l[7m[0mDownload snap "snapd" (28332) from channel "stable"            0%     0B/s ages![7m[0mDownload snap "snapd" (28332) from channel "stable"            0%     0B/s ages![7m[0mDownload snap "snapd" (28332) from channel "stable"            0%  257kB/s 2m12s[7m[0mDownload snap "snapd" (28332) from channel "stable"            0%  193kB/s 2m56s[7m[0mDownload snap "snapd" (28332) from channel "stable"            1%  471kB/s 1m12s[7m[0mDownload snap "snapd" (28332) from channel "stable"            1%  656kB/s 51.4s[7mD[0mownload snap "snapd" (28332) from channel "stable"            2%  901kB/s 37.1s[7mDo[0mwnload snap "snapd" (28332) from channel "stable"            3% 1.38MB/s 23.9s[7mDown[0mload snap "snapd" (28332) from channel "stable"            6% 2.11MB/s 15.3s[7mDownloa[0md snap "snapd" (28332) from channel "stable"           10% 3.16MB/s 9.76s[7mDownload sna[0mp "snapd" (28332) from channel "stable"           16% 4.81MB/s 5.95s[7mDownload snap "snap[0md" (28332) from channel "stable"           24% 6.58MB/s 3.94s[7mDownload snap "snapd" (28332) fro[0mm channel "stable"           42% 10.6MB/s 1.88s[7mDownload snap "snapd" (28332) from channel "stable"[0m           64% 15.2MB/s 801ms[7mDownload snap "snapd" (28332) from channel "stable"           88% 19.3[0mMB/s 220ms[7mDownload snap "snapd" (28332) from channel "stable"          100% 20.6MB/s 0.0ns[0m[7mDownload snap "snapd" (28332) from channel "stable"          100% 19.4MB/s 0.0ns[0mFetch and check assertions for snap "snapd" (28332)                            /Fetch and check assertions for snap "snapd" (28332)                            -Fetch and check assertions for snap "snapd" (28332)                            \Fetch and check assertions for snap "snapd" (28332)                            |Fetch and check assertions for snap "snapd" (28332)                            /Fetch and check assertions for snap "snapd" (28332)                            -Fetch and check assertions for snap "snapd" (28332)                            \Fetch and check assertions for snap "snapd" (28332)                            |Fetch and check assertions for snap "snapd" (28332)                            /Fetch and check assertions for snap "snapd" (28332)                            -Fetch and check assertions for snap "snapd" (28332)                            \Fetch and check assertions for snap "snapd" (28332)                            |Mount snap "snapd" (28332)                                                     /Mount snap "snapd" (28332)                                                     -Mount snap "snapd" (28332)                                                     \Process delayed security backend side effects for affected snaps               |Automatically connect eligible plugs and slots of snap "snapd"                 /[0m[K2026-12-08T06:19:23Z INFO Waiting for automatic snapd restart...
+Automatically connect eligible plugs and slots of snap "snapd"                 -Automatically connect eligible plugs and slots of snap "snapd"                 \Automatically connect eligible plugs and slots of snap "snapd"                 |Automatically connect eligible plugs and slots of snap "snapd"                 /Automatically connect eligible plugs and slots of snap "snapd"                 -Automatically connect eligible plugs and slots of snap "snapd"                 \Automatically connect eligible plugs and slots of snap "snapd"                 |[0m[K2026-12-08T06:19:24Z INFO Waiting for automatic snapd restart...
+Automatically connect eligible plugs and slots of snap "snapd"                 /Automatically connect eligible plugs and slots of snap "snapd"                 -Automatically connect eligible plugs and slots of snap "snapd"                 \Automatically connect eligible plugs and slots of snap "snapd"                 |[0m[K2026-12-08T06:19:25Z INFO Waiting for automatic snapd restart...
+Automatically connect eligible plugs and slots of snap "snapd"                 /Automatically connect eligible plugs and slots of snap "snapd"                 -Automatically connect eligible plugs and slots of snap "snapd"                 \Automatically connect eligible plugs and slots of snap "snapd"                 |Automatically connect eligible plugs and slots of snap "snapd"                 /Automatically connect eligible plugs and slots of snap "snapd"                 -Automatically connect eligible plugs and slots of snap "snapd"                 \Automatically connect eligible plugs and slots of snap "snapd"                 |Automatically connect eligible plugs and slots of snap "snapd"                 /Automatically connect eligible plugs and slots of snap "snapd"                 -[0m[K2026-12-08T06:19:26Z INFO Waiting for automatic snapd restart...
+Automatically connect eligible plugs and slots of snap "snapd"                 \Automatically connect eligible plugs and slots of snap "snapd"                 |Automatically connect eligible plugs and slots of snap "snapd"                 /Automatically connect eligible plugs and slots of snap "snapd"                 -Automatically connect eligible plugs and slots of snap "snapd"                 \Automatically connect eligible plugs and slots of snap "snapd"                 |Automatically connect eligible plugs and slots of snap "snapd"                 /Setup snap "snapd" (28332) security profiles                                   -Setup snap "snapd" (28332) security profiles                                   \Setup snap "snapd" (28332) security profiles                                   |Download snap "core26" (848) from channel "stable"                             /Download snap "core26" (848) from channel "stable"                             -Download snap "core26" (848) from channel "stable"                             \Download snap "core26" (848) from channel "stable"                             |Download snap "core26" (848) from channel "stable"                             /Download snap "core26" (848) from channel "stable"                             -Download snap "core26" (848) from channel "stable"                             \Download snap "core26" (848) from channel "stable"                             |Download snap "core26" (848) from channel "stable"                             /[?25l[7m[0mDownload snap "core26" (848) from channel "stable"             0%     0B/s ages![7m[0mDownload snap "core26" (848) from channel "stable"             0% 1.26MB/s 50.4s[7mD[0mownload snap "core26" (848) from channel "stable"             1% 2.94MB/s 21.3s[7mDow[0mnload snap "core26" (848) from channel "stable"             5% 6.93MB/s 8.77s[7mDownload s[0mnap "core26" (848) from channel "stable"            13% 16.4MB/s 3.37s[7mDownload snap "core26" (848) [0mfrom channel "stable"            37% 37.7MB/s 1.07s[7mDownload snap "core26" (848) from channel "stabl[0me"            60% 52.7MB/s 479ms[7mDownload snap "core26" (848) from channel "stable"            95% 72.7MB/s [0m 44ms[7mDownload snap "core26" (848) from channel "stable"           100% 68.1MB/s 0.0ns[0m[7mDownload snap "core26" (848) from channel "stable"           100% 61.3MB/s 0.0ns[0m[7mDownload snap "core26" (848) from channel "stable"           100% 55.7MB/s 0.0ns[0mFetch and check assertions for snap "core26" (848)                             -Fetch and check assertions for snap "core26" (848)                             \Fetch and check assertions for snap "core26" (848)                             |Fetch and check assertions for snap "core26" (848)                             /Fetch and check assertions for snap "core26" (848)                             -Fetch and check assertions for snap "core26" (848)                             \Fetch and check assertions for snap "core26" (848)                             |Fetch and check assertions for snap "core26" (848)                             /Mount snap "core26" (848)                                                      -Mount snap "core26" (848)                                                      \Mount snap "core26" (848)                                                      |Mount snap "core26" (848)                                                      /Process delayed security backend side effects for affected snaps               -Ensure prerequisites for "gtk-common-themes" are available                     \Ensure prerequisites for "gtk-common-themes" are available                     |Ensure prerequisites for "gtk-common-themes" are available                     /Ensure prerequisites for "gtk-common-themes" are available                     -Download snap "bare" (5) from channel "stable"                                 \Download snap "bare" (5) from channel "stable"                                 |Download snap "bare" (5) from channel "stable"                                 /Download snap "bare" (5) from channel "stable"                                 -Download snap "bare" (5) from channel "stable"                                 \Download snap "bare" (5) from channel "stable"                                 |Download snap "bare" (5) from channel "stable"                                 /Fetch and check assertions for snap "bare" (5)                                 -Fetch and check assertions for snap "bare" (5)                                 \Fetch and check assertions for snap "bare" (5)                                 |Fetch and check assertions for snap "bare" (5)                                 /Fetch and check assertions for snap "bare" (5)                                 -[?25lMount snap "bare" (5)                                                          \Mount snap "bare" (5)                                                          |Mount snap "bare" (5)                                                          /Run health check of "bare" snap                                                -Download snap "mesa-2604" (123) from channel "stable"                          \Download snap "mesa-2604" (123) from channel "stable"                          |Download snap "mesa-2604" (123) from channel "stable"                          /Download snap "mesa-2604" (123) from channel "stable"                          -Download snap "mesa-2604" (123) from channel "stable"                          \Download snap "mesa-2604" (123) from channel "stable"                          |Download snap "mesa-2604" (123) from channel "stable"                          /Download snap "mesa-2604" (123) from channel "stable"                          -[?25l[7m[0mDownload snap "mesa-2604" (123) from channel "stable"          0%     0B/s ages![7m[0mDownload snap "mesa-2604" (123) from channel "stable"          0%     0B/s ages![7m[0mDownload snap "mesa-2604" (123) from channel "stable"          0% 2.79MB/s 1m17s[7m[0mDownload snap "mesa-2604" (123) from channel "stable"          1% 6.29MB/s 33.8s[7mDo[0mwnload snap "mesa-2604" (123) from channel "stable"          4% 15.1MB/s 13.7s[7mDownloa[0md snap "mesa-2604" (123) from channel "stable"          9% 31.4MB/s 6.21s[7mDownload s[0mnap "mesa-2604" (123) from channel "stable"         14% 40.1MB/s 4.63s[7mDownload snap [0m"mesa-2604" (123) from channel "stable"         18% 44.9MB/s 3.95s[7mDownload snap "m[0mesa-2604" (123) from channel "stable"         21% 46.9MB/s 3.64s[7mDownload snap "mesa[0m-2604" (123) from channel "stable"         24% 48.6MB/s 3.38s[7mDownload snap "mesa-26[0m04" (123) from channel "stable"         28% 51.8MB/s 3.00s[7mDownload snap "mesa-2604"[0m (123) from channel "stable"         32% 36.0MB/s 4.08s[7mDownload snap "mesa-2604" (123) f[0mrom channel "stable"         42% 44.9MB/s 2.79s[7mDownload snap "mesa-2604" (123) from cha[0mnnel "stable"         51% 41.1MB/s 2.58s[7mDownload snap "mesa-2604" (123) from channel "st[0mable"         61% 47.7MB/s 1.75s[7mDownload snap "mesa-2604" (123) from channel "stable"    [0m     71% 53.6MB/s 1.15s[7mDownload snap "mesa-2604" (123) from channel "stable"      [0m   75% 47.8MB/s 1.14s[7mDownload snap "mesa-2604" (123) from channel "stable"         85% 5[0m2.5MB/s 633ms[7mDownload snap "mesa-2604" (123) from channel "stable"         95% 57.5MB/s 1[0m72ms[7mDownload snap "mesa-2604" (123) from channel "stable"        100% 57.9MB/s 0.0ns[0m[7mDownload snap "mesa-2604" (123) from channel "stable"        100% 49.0MB/s 0.0ns[0m[7mDownload snap "mesa-2604" (123) from channel "stable"        100% 47.9MB/s 0.0ns[0m[7mDownload snap "mesa-2604" (123) from channel "stable"        100% 46.8MB/s 0.0ns[0m[7mDownload snap "mesa-2604" (123) from channel "stable"        100% 40.8MB/s 0.0ns[0m[7mDownload snap "mesa-2604" (123) from channel "stable"        100% 31.2MB/s 0.0ns[0mFetch and check assertions for snap "mesa-2604" (123)                          \Fetch and check assertions for snap "mesa-2604" (123)                          |Fetch and check assertions for snap "mesa-2604" (123)                          /Fetch and check assertions for snap "mesa-2604" (123)                          -Fetch and check assertions for snap "mesa-2604" (123)                          \Fetch and check assertions for snap "mesa-2604" (123)                          |Fetch and check assertions for snap "mesa-2604" (123)                          /Fetch and check assertions for snap "mesa-2604" (123)                          -[?25lFetch and check assertions for snap "gtk-common-themes" (1535)                 \Mount snap "mesa-2604" (123)                                                   |Mount snap "mesa-2604" (123)                                                   /Mount snap "mesa-2604" (123)                                                   -Mount snap "mesa-2604" (123)                                                   \Make snap "mesa-2604" (123) available to the system                            |Setup snap "mesa-2604" (123) security profiles                                 /Setup snap "mesa-2604" (123) security profiles                                 -Setup snap "mesa-2604" (123) security profiles                                 \Setup snap "mesa-2604" (123) security profiles                                 |Run install hook of "mesa-2604" snap if present                                /Run install hook of "mesa-2604" snap if present                                -Run install hook of "mesa-2604" snap if present                                \Run install hook of "mesa-2604" snap if present                                |Run install hook of "mesa-2604" snap if present                                /Run install hook of "mesa-2604" snap if present                                -Run install hook of "mesa-2604" snap if present                                \Run install hook of "mesa-2604" snap if present                                |Run install hook of "mesa-2604" snap if present                                /Run install hook of "mesa-2604" snap if present                                -Run install hook of "mesa-2604" snap if present                                \Run install hook of "mesa-2604" snap if present                                |Run install hook of "mesa-2604" snap if present                                /Run install hook of "mesa-2604" snap if present                                -Run install hook of "mesa-2604" snap if present                                \Run install hook of "mesa-2604" snap if present                                |Run install hook of "mesa-2604" snap if present                                /[?25l[7mDownload snap "firefox" (9303) from channel "s[0mtable"          58% 1.73GB/s  76ms[7mDownload snap "firefox" (9303) from channel "s[0mtable"          58%  878MB/s 148ms[7mDownload snap "firefox" (9303) from channel "st[0mable"          59%  589MB/s 218ms[7mDownload snap "firefox" (9303) from channel "st[0mable"          60%  447MB/s 283ms[7mDownload snap "firefox" (9303) from channel "sta[0mble"          60%  361MB/s 344ms[7mDownload snap "firefox" (9303) from channel "sta[0mble"          61%  306MB/s 396ms[7mDownload snap "firefox" (9303) from channel "stab[0mle"          62%  267MB/s 443ms[7mDownload snap "firefox" (9303) from channel "stabl[0me"          63%  237MB/s 484ms[7mDownload snap "firefox" (9303) from channel "stable[0m"          64%  214MB/s 522ms[7mDownload snap "firefox" (9303) from channel "stable"[0m          65%  197MB/s 549ms[7mDownload snap "firefox" (9303) from channel "stable" [0m         67%  182MB/s 573ms[7mDownload snap "firefox" (9303) from channel "stable"  [0m        68%  171MB/s 580ms[7mDownload snap "firefox" (9303) from channel "stable"    [0m      71%  163MB/s 565ms[7mDownload snap "firefox" (9303) from channel "stable"      [0m    73%  157MB/s 534ms[7mDownload snap "firefox" (9303) from channel "stable"        [0m  76%  152MB/s 492ms[7mDownload snap "firefox" (9303) from channel "stable"          7[0m9%  148MB/s 436ms[7mDownload snap "firefox" (9303) from channel "stable"          82%[0m  145MB/s 380ms[7mDownload snap "firefox" (9303) from channel "stable"          85%  1[0m42MB/s 321ms[7mDownload snap "firefox" (9303) from channel "stable"          89%  140[0mMB/s 253ms[7mDownload snap "firefox" (9303) from channel "stable"          93%  139MB/s[0m 158ms[7mDownload snap "firefox" (9303) from channel "stable"          97%  139MB/s  5[0m8ms[7mDownload snap "firefox" (9303) from channel "stable"         100%  136MB/s 0.0ns[0m[7mDownload snap "firefox" (9303) from channel "stable"         100%  130MB/s 0.0ns[0m[7mDownload snap "firefox" (9303) from channel "stable"         100%  125MB/s 0.0ns[0m[7mDownload snap "firefox" (9303) from channel "stable"         100%  120MB/s 0.0ns[0m[7mDownload snap "firefox" (9303) from channel "stable"         100%  115MB/s 0.0ns[0m[7mDownload snap "firefox" (9303) from channel "stable"         100% 96.0MB/s 0.0ns[0m[7mDownload snap "firefox" (9303) from channel "stable"         100% 93.0MB/s 0.0ns[0m[7mDownload snap "firefox" (9303) from channel "stable"         100% 90.2MB/s 0.0ns[0m[7mDownload snap "firefox" (9303) from channel "stable"         100% 81.5MB/s 0.0ns[0mFetch and check assertions for snap "firefox" (9303)                           -Fetch and check assertions for snap "firefox" (9303)                           \Fetch and check assertions for snap "firefox" (9303)                           |Fetch and check assertions for snap "firefox" (9303)                           /Fetch and check assertions for snap "firefox" (9303)                           -Fetch and check assertions for snap "firefox" (9303)                           \Fetch and check assertions for snap "firefox" (9303)                           |Fetch and check assertions for snap "firefox" (9303)                           /Fetch and check assertions for snap "firefox" (9303)                           -Mount snap "firefox" (9303)                                                    \Mount snap "firefox" (9303)                                                    |Mount snap "firefox" (9303)                                                    /Make snap "firefox" (9303) available to the system                             -Connect firefox:etc-firefox to snapd:system-files                              \Connect firefox:removable-media to snapd:removable-media                       |Connect firefox:screen-inhibit-control to snapd:screen-inhibit-control         /Process delayed security backend side effects for affected snaps               -Setup snap "firefox" (9303) security profiles                                  \Setup snap "firefox" (9303) security profiles                                  |Setup snap "firefox" (9303) security profiles                                  /Setup snap "firefox" (9303) security profiles                                  -Setup snap "firefox" (9303) security profiles                                  \Setup snap "firefox" (9303) security profiles                                  |Setup snap "firefox" (9303) security profiles                                  /Setup snap "firefox" (9303) security profiles                                  -Setup snap "firefox" (9303) security profiles                                  \Setup snap "firefox" (9303) security profiles                                  |Setup snap "firefox" (9303) security profiles                                  /Setup snap "firefox" (9303) security profiles                                  -Setup snap "firefox" (9303) security profiles                                  \Process delayed security backend side effects for affected snaps               |Run install hook of "firefox" snap if present                                  /Run install hook of "firefox" snap if present                                  -Run configure hook of "firefox" snap if present                                \Run configure hook of "firefox" snap if present                                |Process delayed security backend side effects for affected snaps               /Process delayed security backend side effects for affected snaps               -Process delayed security backend side effects for affected snaps               \Process delayed security backend side effects for affected snaps               |[0m[?25h[Kfirefox 161.0.1-1 from Mozilla[32m✓[0m installed
+=> Snap installation complete
+Unpacking firefox (1:1snap1-0ubuntu5) over (161.0+build1-0ubuntu0.24.04.1~mt1) ...
+dpkg: warning: unable to delete old directory '/etc/firefox': Directory not empty
+dpkg: warning: unable to delete old directory '/etc/apport/native-origins.d': Directory not empty
+dpkg: warning: unable to delete old directory '/etc/apport/blacklist.d': Directory not empty
+Preparing to unpack .../02-mysql-client-core-8.0_8.0.46-0ubuntu0.24.04.6_amd64.deb ...
+Unpacking mysql-client-core-8.0 (8.0.46-0ubuntu0.24.04.6) over (8.0.46-0ubuntu0.24.04.5) ...
+Preparing to unpack .../03-mysql-client-8.0_8.0.46-0ubuntu0.24.04.6_amd64.deb ...
+Unpacking mysql-client-8.0 (8.0.46-0ubuntu0.24.04.6) over (8.0.46-0ubuntu0.24.04.5) ...
+Preparing to unpack .../04-libevent-pthreads-2.1-7t64_2.1.12-stable-9ubuntu2.3_amd64.deb ...
+Unpacking libevent-pthreads-2.1-7t64:amd64 (2.1.12-stable-9ubuntu2.3) over (2.1.12-stable-9ubuntu2.2) ...
+Preparing to unpack .../05-libevent-core-2.1-7t64_2.1.12-stable-9ubuntu2.3_amd64.deb ...
+Unpacking libevent-core-2.1-7t64:amd64 (2.1.12-stable-9ubuntu2.3) over (2.1.12-stable-9ubuntu2.2) ...
+Preparing to unpack .../06-libicu-dev_74.2-1ubuntu3.3_amd64.deb ...
+Unpacking libicu-dev:amd64 (74.2-1ubuntu3.3) over (74.2-1ubuntu3.1) ...
+Preparing to unpack .../07-icu-devtools_74.2-1ubuntu3.3_amd64.deb ...
+Unpacking icu-devtools (74.2-1ubuntu3.3) over (74.2-1ubuntu3.1) ...
+Preparing to unpack .../08-libicu74_74.2-1ubuntu3.3_amd64.deb ...
+Unpacking libicu74:amd64 (74.2-1ubuntu3.3) over (74.2-1ubuntu3.1) ...
+Preparing to unpack .../09-mysql-server-8.0_8.0.46-0ubuntu0.24.04.6_amd64.deb ...
+[0;1;38;5;185mWarning: The unit file, source configuration file or drop-ins of mysql.service changed on disk. Run 'systemctl daemon-reload' to reload units.[0m
+Unpacking mysql-server-8.0 (8.0.46-0ubuntu0.24.04.6) over (8.0.46-0ubuntu0.24.04.5) ...
+Preparing to unpack .../10-mysql-server-core-8.0_8.0.46-0ubuntu0.24.04.6_amd64.deb ...
+Unpacking mysql-server-core-8.0 (8.0.46-0ubuntu0.24.04.6) over (8.0.46-0ubuntu0.24.04.5) ...
+Preparing to unpack .../11-libopeniscsiusr_2.1.9-3ubuntu5.6_amd64.deb ...
+Unpacking libopeniscsiusr (2.1.9-3ubuntu5.6) over (2.1.9-3ubuntu5.5) ...
+Preparing to unpack .../12-libblkid1_2.39.3-9ubuntu6.7_amd64.deb ...
+Unpacking libblkid1:amd64 (2.39.3-9ubuntu6.7) over (2.39.3-9ubuntu6.6) ...
+Setting up libblkid1:amd64 (2.39.3-9ubuntu6.7) ...
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 217123 files and directories currently installed.)
+Preparing to unpack .../libmount1_2.39.3-9ubuntu6.7_amd64.deb ...
+Unpacking libmount1:amd64 (2.39.3-9ubuntu6.7) over (2.39.3-9ubuntu6.6) ...
+Setting up libmount1:amd64 (2.39.3-9ubuntu6.7) ...
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 217123 files and directories currently installed.)
+Preparing to unpack .../00-open-iscsi_2.1.9-3ubuntu5.6_amd64.deb ...
+Unpacking open-iscsi (2.1.9-3ubuntu5.6) over (2.1.9-3ubuntu5.5) ...
+Preparing to unpack .../01-openssl_3.0.13-0ubuntu3.18_amd64.deb ...
+Unpacking openssl (3.0.13-0ubuntu3.18) over (3.0.13-0ubuntu3.16) ...
+Preparing to unpack .../02-ca-certificates_20261130ubuntu0.24.04.1_all.deb ...
+Unpacking ca-certificates (20261130ubuntu0.24.04.1) over (20260816ubuntu0.24.04.2) ...
+Preparing to unpack .../03-eject_2.39.3-9ubuntu6.7_amd64.deb ...
+Unpacking eject (2.39.3-9ubuntu6.7) over (2.39.3-9ubuntu6.6) ...
+Preparing to unpack .../04-libfdisk1_2.39.3-9ubuntu6.7_amd64.deb ...
+Unpacking libfdisk1:amd64 (2.39.3-9ubuntu6.7) over (2.39.3-9ubuntu6.6) ...
+Preparing to unpack .../05-libslang2_2.3.3-3ubuntu0.1_amd64.deb ...
+Unpacking libslang2:amd64 (2.3.3-3ubuntu0.1) over (2.3.3-3build2) ...
+Preparing to unpack .../06-rsyslog_8.2312.0-3ubuntu9.6_amd64.deb ...
+Unpacking rsyslog (8.2312.0-3ubuntu9.6) over (8.2312.0-3ubuntu9.4) ...
+Preparing to unpack .../07-bsdextrautils_2.39.3-9ubuntu6.7_amd64.deb ...
+Unpacking bsdextrautils (2.39.3-9ubuntu6.7) over (2.39.3-9ubuntu6.6) ...
+Preparing to unpack .../08-nftables_1.0.9-1ubuntu0.2_amd64.deb ...
+Unpacking nftables (1.0.9-1ubuntu0.2) over (1.0.9-1ubuntu0.1) ...
+Preparing to unpack .../09-libnftables1_1.0.9-1ubuntu0.2_amd64.deb ...
+Unpacking libnftables1:amd64 (1.0.9-1ubuntu0.2) over (1.0.9-1ubuntu0.1) ...
+Preparing to unpack .../10-libnghttp2-14_1.59.0-1ubuntu0.5_amd64.deb ...
+Unpacking libnghttp2-14:amd64 (1.59.0-1ubuntu0.5) over (1.59.0-1ubuntu0.4) ...
+Preparing to unpack .../11-parted_3.6-4ubuntu0.1_amd64.deb ...
+Unpacking parted (3.6-4ubuntu0.1) over (3.6-4build1) ...
+Preparing to unpack .../12-libparted2t64_3.6-4ubuntu0.1_amd64.deb ...
+Adding 'diversion of /lib/x86_64-linux-gnu/libparted.so.2 to /lib/x86_64-linux-gnu/libparted.so.2.usr-is-merged by libparted2t64'
+Adding 'diversion of /lib/x86_64-linux-gnu/libparted.so.2.0.5 to /lib/x86_64-linux-gnu/libparted.so.2.0.5.usr-is-merged by libparted2t64'
+Unpacking libparted2t64:amd64 (3.6-4ubuntu0.1) over (3.6-4build1) ...
+Preparing to unpack .../13-fdisk_2.39.3-9ubuntu6.7_amd64.deb ...
+Unpacking fdisk (2.39.3-9ubuntu6.7) over (2.39.3-9ubuntu6.6) ...
+Preparing to unpack .../14-jq_1.7.1-3ubuntu0.24.04.3_amd64.deb ...
+Unpacking jq (1.7.1-3ubuntu0.24.04.3) over (1.7.1-3ubuntu0.24.04.2) ...
+Preparing to unpack .../15-libjq1_1.7.1-3ubuntu0.24.04.3_amd64.deb ...
+Unpacking libjq1:amd64 (1.7.1-3ubuntu0.24.04.3) over (1.7.1-3ubuntu0.24.04.2) ...
+Preparing to unpack .../16-libasound2t64_1.2.11-1ubuntu0.6_amd64.deb ...
+Unpacking libasound2t64:amd64 (1.2.11-1ubuntu0.6) over (1.2.11-1ubuntu0.5) ...
+Preparing to unpack .../17-libasound2-data_1.2.11-1ubuntu0.6_all.deb ...
+Unpacking libasound2-data (1.2.11-1ubuntu0.6) over (1.2.11-1ubuntu0.5) ...
+Preparing to unpack .../18-libgpgme11t64_1.18.0-4.1ubuntu4.1_amd64.deb ...
+Unpacking libgpgme11t64:amd64 (1.18.0-4.1ubuntu4.1) over (1.18.0-4.1ubuntu4) ...
+Preparing to unpack .../19-libharfbuzz0b_8.3.0-2ubuntu0.1_amd64.deb ...
+Unpacking libharfbuzz0b:amd64 (8.3.0-2ubuntu0.1) over (8.3.0-2build2) ...
+Preparing to unpack .../20-libmysqlclient-dev_8.0.46-0ubuntu0.24.04.6_amd64.deb ...
+Unpacking libmysqlclient-dev (8.0.46-0ubuntu0.24.04.6) over (8.0.46-0ubuntu0.24.04.5) ...
+Preparing to unpack .../21-libmysqlclient21_8.0.46-0ubuntu0.24.04.6_amd64.deb ...
+Unpacking libmysqlclient21:amd64 (8.0.46-0ubuntu0.24.04.6) over (8.0.46-0ubuntu0.24.04.5) ...
+Preparing to unpack .../22-libsasl2-modules-db_2.1.28+dfsg1-5ubuntu3.2_amd64.deb ...
+Unpacking libsasl2-modules-db:amd64 (2.1.28+dfsg1-5ubuntu3.2) over (2.1.28+dfsg1-5ubuntu3.1) ...
+Preparing to unpack .../23-libsasl2-2_2.1.28+dfsg1-5ubuntu3.2_amd64.deb ...
+Unpacking libsasl2-2:amd64 (2.1.28+dfsg1-5ubuntu3.2) over (2.1.28+dfsg1-5ubuntu3.1) ...
+Preparing to unpack .../24-libsasl2-modules_2.1.28+dfsg1-5ubuntu3.2_amd64.deb ...
+Unpacking libsasl2-modules:amd64 (2.1.28+dfsg1-5ubuntu3.2) over (2.1.28+dfsg1-5ubuntu3.1) ...
+Preparing to unpack .../25-libtiff6_4.5.1+git230720-4ubuntu2.7_amd64.deb ...
+Unpacking libtiff6:amd64 (4.5.1+git230720-4ubuntu2.7) over (4.5.1+git230720-4ubuntu2.6) ...
+Preparing to unpack .../26-libwbclient0_2%3a4.19.5+dfsg-4ubuntu9.9_amd64.deb ...
+Unpacking libwbclient0:amd64 (2:4.19.5+dfsg-4ubuntu9.9) over (2:4.19.5+dfsg-4ubuntu9.8) ...
+Preparing to unpack .../27-linux-cloud-tools-common_6.8.0-155.155_all.deb ...
+Unpacking linux-cloud-tools-common (6.8.0-155.155) over (6.8.0-151.151) ...
+Preparing to unpack .../28-linux-libc-dev_6.8.0-155.155_amd64.deb ...
+Unpacking linux-libc-dev:amd64 (6.8.0-155.155) over (6.8.0-151.151) ...
+Preparing to unpack .../29-linux-tools-common_6.8.0-155.155_all.deb ...
+Unpacking linux-tools-common (6.8.0-155.155) over (6.8.0-151.151) ...
+Preparing to unpack .../30-mysql-client_8.0.46-0ubuntu0.24.04.6_all.deb ...
+Unpacking mysql-client (8.0.46-0ubuntu0.24.04.6) over (8.0.46-0ubuntu0.24.04.5) ...
+Preparing to unpack .../31-mysql-server_8.0.46-0ubuntu0.24.04.6_all.deb ...
+Unpacking mysql-server (8.0.46-0ubuntu0.24.04.6) over (8.0.46-0ubuntu0.24.04.5) ...
+Preparing to unpack .../32-powershell_7.7.0-1.deb_amd64.deb ...
+Unpacking powershell (7.7.0-1.deb) over (7.6.10-1.deb) ...
+Preparing to unpack .../33-zip_3.0-13ubuntu0.3_amd64.deb ...
+Unpacking zip (3.0-13ubuntu0.3) over (3.0-13ubuntu0.2) ...
+Preparing to unpack .../34-zstd_1.5.5+dfsg2-2ubuntu0.1_amd64.deb ...
+Unpacking zstd (1.5.5+dfsg2-2ubuntu0.1) over (1.5.5+dfsg2-2build1.1) ...
+Preparing to unpack .../35-kubectl_1.37.3-ubuntu24.04u2_amd64.deb ...
+Unpacking kubectl (1.37.3-ubuntu24.04u2) over (1.37.3-1.1) ...
+Preparing to unpack .../36-libopenjp2-7_2.5.0-2ubuntu0.6_amd64.deb ...
+Unpacking libopenjp2-7:amd64 (2.5.0-2ubuntu0.6) over (2.5.0-2ubuntu0.5) ...
+Setting up libexpat1:amd64 (2.6.1-2ubuntu0.9) ...
+Setting up mysql-client-core-8.0 (8.0.46-0ubuntu0.24.04.6) ...
+Setting up libmysqlclient21:amd64 (8.0.46-0ubuntu0.24.04.6) ...
+Setting up libnftables1:amd64 (1.0.9-1ubuntu0.2) ...
+Setting up nftables (1.0.9-1ubuntu0.2) ...
+Setting up libzstd-dev:amd64 (1.5.5+dfsg2-2ubuntu0.1) ...
+Setting up bsdextrautils (2.39.3-9ubuntu6.7) ...
+Setting up firefox (1:1snap1-0ubuntu5) ...
+Setting up libjq1:amd64 (1.7.1-3ubuntu0.24.04.3) ...
+Setting up libsqlite3-0:amd64 (3.45.1-1ubuntu2.12) ...
+Setting up libsasl2-modules:amd64 (2.1.28+dfsg1-5ubuntu3.2) ...
+Setting up rsyslog (8.2312.0-3ubuntu9.6) ...
+info: The user `syslog' is already a member of `adm'.
+Setting up libpython3.12-minimal:amd64 (3.12.3-1ubuntu0.18) ...
+Setting up libnghttp2-14:amd64 (1.59.0-1ubuntu0.5) ...
+Setting up linux-libc-dev:amd64 (6.8.0-155.155) ...
+Setting up linux-cloud-tools-common (6.8.0-155.155) ...
+Setting up libparted2t64:amd64 (3.6-4ubuntu0.1) ...
+Removing 'diversion of /lib/x86_64-linux-gnu/libparted.so.2 to /lib/x86_64-linux-gnu/libparted.so.2.usr-is-merged by libparted2t64'
+Removing 'diversion of /lib/x86_64-linux-gnu/libparted.so.2.0.5 to /lib/x86_64-linux-gnu/libparted.so.2.0.5.usr-is-merged by libparted2t64'
+Setting up libwbclient0:amd64 (2:4.19.5+dfsg-4ubuntu9.9) ...
+Setting up libopeniscsiusr (2.1.9-3ubuntu5.6) ...
+Setting up libsasl2-modules-db:amd64 (2.1.28+dfsg1-5ubuntu3.2) ...
+Setting up eject (2.39.3-9ubuntu6.7) ...
+Setting up libasound2-data (1.2.11-1ubuntu0.6) ...
+Setting up zip (3.0-13ubuntu0.3) ...
+Setting up libasound2t64:amd64 (1.2.11-1ubuntu0.6) ...
+Setting up libexpat1-dev:amd64 (2.6.1-2ubuntu0.9) ...
+Setting up libslang2:amd64 (2.3.3-3ubuntu0.1) ...
+Setting up libsqlite3-dev:amd64 (3.45.1-1ubuntu2.12) ...
+Setting up kubectl (1.37.3-ubuntu24.04u2) ...
+Setting up libssl-dev:amd64 (3.0.13-0ubuntu3.18) ...
+Setting up libsasl2-2:amd64 (2.1.28+dfsg1-5ubuntu3.2) ...
+Setting up libfdisk1:amd64 (2.39.3-9ubuntu6.7) ...
+Setting up libicu74:amd64 (74.2-1ubuntu3.3) ...
+Setting up mount (2.39.3-9ubuntu6.7) ...
+Setting up uuid-runtime (2.39.3-9ubuntu6.7) ...
+uuidd.service is a disabled or a static unit not running, not starting it.
+Setting up libtiff6:amd64 (4.5.1+git230720-4ubuntu2.7) ...
+Setting up jq (1.7.1-3ubuntu0.24.04.3) ...
+Setting up powershell (7.7.0-1.deb) ...
+Setting up mysql-client-8.0 (8.0.46-0ubuntu0.24.04.6) ...
+Setting up libopenjp2-7:amd64 (2.5.0-2ubuntu0.6) ...
+Setting up libharfbuzz0b:amd64 (8.3.0-2ubuntu0.1) ...
+Setting up libevent-core-2.1-7t64:amd64 (2.1.12-stable-9ubuntu2.3) ...
+Setting up libgpgme11t64:amd64 (1.18.0-4.1ubuntu4.1) ...
+Setting up openssl (3.0.13-0ubuntu3.18) ...
+Setting up linux-tools-common (6.8.0-155.155) ...
+Setting up zstd (1.5.5+dfsg2-2ubuntu0.1) ...
+Setting up sqlite3 (3.45.1-1ubuntu2.12) ...
+Setting up rsync (3.2.8-0ubuntu0.24.04.1) ...
+rsync.service is a disabled or a static unit not running, not starting it.
+Setting up libmysqlclient-dev (8.0.46-0ubuntu0.24.04.6) ...
+Setting up python3.12-minimal (3.12.3-1ubuntu0.18) ...
+Setting up mysql-client (8.0.46-0ubuntu0.24.04.6) ...
+Setting up libpython3.12-stdlib:amd64 (3.12.3-1ubuntu0.18) ...
+Setting up libevent-pthreads-2.1-7t64:amd64 (2.1.12-stable-9ubuntu2.3) ...
+Setting up python3.12 (3.12.3-1ubuntu0.18) ...
+Setting up parted (3.6-4ubuntu0.1) ...
+Setting up open-iscsi (2.1.9-3ubuntu5.6) ...
+Setting up fdisk (2.39.3-9ubuntu6.7) ...
+Setting up libpython3.12t64:amd64 (3.12.3-1ubuntu0.18) ...
+Setting up ca-certificates (20261130ubuntu0.24.04.1) ...
+Updating certificates in /etc/ssl/certs...
+rehash: warning: skipping ca-certificates.crt,it does not contain exactly one certificate or CRL
+0 added, 8 removed; done.
+Running hooks in /etc/ca-certificates/update.d...
+/etc/ssl/certs/adoptium/cacerts successfully populated.
+done.
+Setting up mysql-server-core-8.0 (8.0.46-0ubuntu0.24.04.6) ...
+Setting up icu-devtools (74.2-1ubuntu3.3) ...
+Setting up libicu-dev:amd64 (74.2-1ubuntu3.3) ...
+Setting up mysql-server-8.0 (8.0.46-0ubuntu0.24.04.6) ...
+mysqld will log errors to /var/log/mysql/error.log
+mysqld is running as pid 10799
+Setting up python3.12-venv (3.12.3-1ubuntu0.18) ...
+Setting up libpython3.12-dev:amd64 (3.12.3-1ubuntu0.18) ...
+Setting up python3.12-dev (3.12.3-1ubuntu0.18) ...
+Setting up mysql-server (8.0.46-0ubuntu0.24.04.6) ...
+Processing triggers for hicolor-icon-theme (0.17-2) ...
+Processing triggers for libc-bin (2.39-0ubuntu8.12) ...
+Processing triggers for systemd (255.4-1ubuntu8.19) ...
+Processing triggers for man-db (2.12.0-4build2) ...
+Not building database; man-db/auto-update is not 'true'.
+Processing triggers for initramfs-tools (0.142ubuntu25.8) ...
+update-initramfs: Generating /boot/initrd.img-7.0.0-1020-azure
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+ /etc/needrestart/restart.d/systemd-manager
+ systemctl restart multipathd.service packagekit.service php8.3-fpm.service polkit.service systemd-journald.service systemd-networkd.service systemd-resolved.service systemd-udevd.service udisks2.service
+
+Service restarts being deferred:
+ systemctl restart ModemManager.service
+ /etc/needrestart/restart.d/dbus.service
+ systemctl restart docker.service
+ systemctl restart getty@tty1.service
+ systemctl restart hosted-compute-agent.service
+ systemctl restart networkd-dispatcher.service
+ systemctl restart serial-getty@ttyS0.service
+ systemctl restart systemd-logind.service
+ systemctl restart walinuxagent.service
+
+No containers need to be restarted.
+
+User sessions running outdated binaries:
+ runner @ user manager service: systemd[1089]
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+Reading package lists...
+Building dependency tree...
+Reading state information...
+openssh-server is already the newest version (1:9.6p1-3ubuntu13.20).
+ufw is already the newest version (0.36.2-6).
+ufw set to manually installed.
+apparmor is already the newest version (4.0.1really4.0.1-0ubuntu0.24.04.9).
+apparmor set to manually installed.
+rsyslog is already the newest version (8.2312.0-3ubuntu9.6).
+rsyslog set to manually installed.
+cron is already the newest version (3.0pl1-184ubuntu2).
+cron set to manually installed.
+sudo is already the newest version (1.9.15p5-3ubuntu5.24.04.4).
+python3 is already the newest version (3.12.3-0ubuntu2.1).
+python3-jsonschema is already the newest version (4.10.3-2ubuntu1).
+Suggested packages:
+  vim-addon-manager bsd-mailx default-mta | mail-transport-agent
+The following packages will be REMOVED:
+  chrony
+The following NEW packages will be installed:
+  apparmor-utils audispd-plugins auditd cracklib-runtime libauparse0t64
+  libcrack2 libpam-pwquality libpwquality-common libpwquality1
+  python3-apparmor python3-defusedxml python3-libapparmor systemd-timesyncd
+  unattended-upgrades vsftpd wamerican
+0 upgraded, 16 newly installed, 1 to remove and 0 not upgraded.
+Need to get 1167 kB of archives.
+After this operation, 4405 kB of additional disk space will be used.
+Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+Get:2 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libauparse0t64 amd64 1:3.1.2-2.1ubuntu0.1 [59.0 kB]
+Get:3 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 auditd amd64 1:3.1.2-2.1ubuntu0.1 [215 kB]
+Get:4 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 systemd-timesyncd amd64 255.4-1ubuntu8.19 [35.3 kB]
+Get:5 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 python3-libapparmor amd64 4.0.1really4.0.1-0ubuntu0.24.04.9 [30.2 kB]
+Get:6 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 python3-apparmor all 4.0.1really4.0.1-0ubuntu0.24.04.9 [84.5 kB]
+Get:7 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 apparmor-utils all 4.0.1really4.0.1-0ubuntu0.24.04.9 [46.6 kB]
+Get:8 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libcrack2 amd64 2.9.6-5.1build2 [29.0 kB]
+Get:9 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 cracklib-runtime amd64 2.9.6-5.1build2 [147 kB]
+Get:10 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libpwquality-common all 1.4.5-3build1 [7748 B]
+Get:11 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libpwquality1 amd64 1.4.5-3build1 [13.5 kB]
+Get:12 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libpam-pwquality amd64 1.4.5-3build1 [11.7 kB]
+Get:13 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 python3-defusedxml all 0.7.1-2 [42.0 kB]
+Get:14 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 unattended-upgrades all 2.9.1+nmu4ubuntu1 [51.2 kB]
+Get:15 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 wamerican all 2020.12.07-2 [236 kB]
+Get:16 http://azure.archive.ubuntu.com/ubuntu noble-updates/universe amd64 audispd-plugins amd64 1:3.1.2-2.1ubuntu0.1 [38.9 kB]
+Get:17 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 vsftpd amd64 3.0.5-0ubuntu3.1 [120 kB]
+Preconfiguring packages ...
+Fetched 1167 kB in 0s (15.1 MB/s)
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 217263 files and directories currently installed.)
+Removing chrony (4.5-1ubuntu4.2) ...
+Selecting previously unselected package libauparse0t64:amd64.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 217226 files and directories currently installed.)
+Preparing to unpack .../00-libauparse0t64_1%3a3.1.2-2.1ubuntu0.1_amd64.deb ...
+Adding 'diversion of /lib/x86_64-linux-gnu/libauparse.so.0 to /lib/x86_64-linux-gnu/libauparse.so.0.usr-is-merged by libauparse0t64'
+Adding 'diversion of /lib/x86_64-linux-gnu/libauparse.so.0.0.0 to /lib/x86_64-linux-gnu/libauparse.so.0.0.0.usr-is-merged by libauparse0t64'
+Unpacking libauparse0t64:amd64 (1:3.1.2-2.1ubuntu0.1) ...
+Selecting previously unselected package auditd.
+Preparing to unpack .../01-auditd_1%3a3.1.2-2.1ubuntu0.1_amd64.deb ...
+Unpacking auditd (1:3.1.2-2.1ubuntu0.1) ...
+Selecting previously unselected package systemd-timesyncd.
+Preparing to unpack .../02-systemd-timesyncd_255.4-1ubuntu8.19_amd64.deb ...
+Unpacking systemd-timesyncd (255.4-1ubuntu8.19) ...
+Selecting previously unselected package python3-libapparmor.
+Preparing to unpack .../03-python3-libapparmor_4.0.1really4.0.1-0ubuntu0.24.04.9_amd64.deb ...
+Unpacking python3-libapparmor (4.0.1really4.0.1-0ubuntu0.24.04.9) ...
+Selecting previously unselected package python3-apparmor.
+Preparing to unpack .../04-python3-apparmor_4.0.1really4.0.1-0ubuntu0.24.04.9_all.deb ...
+Unpacking python3-apparmor (4.0.1really4.0.1-0ubuntu0.24.04.9) ...
+Selecting previously unselected package apparmor-utils.
+Preparing to unpack .../05-apparmor-utils_4.0.1really4.0.1-0ubuntu0.24.04.9_all.deb ...
+Unpacking apparmor-utils (4.0.1really4.0.1-0ubuntu0.24.04.9) ...
+Selecting previously unselected package libcrack2:amd64.
+Preparing to unpack .../06-libcrack2_2.9.6-5.1build2_amd64.deb ...
+Unpacking libcrack2:amd64 (2.9.6-5.1build2) ...
+Selecting previously unselected package cracklib-runtime.
+Preparing to unpack .../07-cracklib-runtime_2.9.6-5.1build2_amd64.deb ...
+Unpacking cracklib-runtime (2.9.6-5.1build2) ...
+Selecting previously unselected package libpwquality-common.
+Preparing to unpack .../08-libpwquality-common_1.4.5-3build1_all.deb ...
+Unpacking libpwquality-common (1.4.5-3build1) ...
+Selecting previously unselected package libpwquality1:amd64.
+Preparing to unpack .../09-libpwquality1_1.4.5-3build1_amd64.deb ...
+Unpacking libpwquality1:amd64 (1.4.5-3build1) ...
+Selecting previously unselected package libpam-pwquality:amd64.
+Preparing to unpack .../10-libpam-pwquality_1.4.5-3build1_amd64.deb ...
+Unpacking libpam-pwquality:amd64 (1.4.5-3build1) ...
+Selecting previously unselected package python3-defusedxml.
+Preparing to unpack .../11-python3-defusedxml_0.7.1-2_all.deb ...
+Unpacking python3-defusedxml (0.7.1-2) ...
+Selecting previously unselected package unattended-upgrades.
+Preparing to unpack .../12-unattended-upgrades_2.9.1+nmu4ubuntu1_all.deb ...
+Unpacking unattended-upgrades (2.9.1+nmu4ubuntu1) ...
+Selecting previously unselected package wamerican.
+Preparing to unpack .../13-wamerican_2020.12.07-2_all.deb ...
+Unpacking wamerican (2020.12.07-2) ...
+Selecting previously unselected package audispd-plugins.
+Preparing to unpack .../14-audispd-plugins_1%3a3.1.2-2.1ubuntu0.1_amd64.deb ...
+Unpacking audispd-plugins (1:3.1.2-2.1ubuntu0.1) ...
+Selecting previously unselected package vsftpd.
+Preparing to unpack .../15-vsftpd_3.0.5-0ubuntu3.1_amd64.deb ...
+Unpacking vsftpd (3.0.5-0ubuntu3.1) ...
+Setting up libpwquality-common (1.4.5-3build1) ...
+Setting up python3-libapparmor (4.0.1really4.0.1-0ubuntu0.24.04.9) ...
+Setting up python3-defusedxml (0.7.1-2) ...
+Setting up unattended-upgrades (2.9.1+nmu4ubuntu1) ...
+
+Creating config file /etc/apt/apt.conf.d/20auto-upgrades with new version
+
+Creating config file /etc/apt/apt.conf.d/50unattended-upgrades with new version
+Created symlink /etc/systemd/system/multi-user.target.wants/unattended-upgrades.service → /usr/lib/systemd/system/unattended-upgrades.service.
+Synchronizing state of unattended-upgrades.service with SysV service script with /usr/lib/systemd/systemd-sysv-install.
+Executing: /usr/lib/systemd/systemd-sysv-install enable unattended-upgrades
+Setting up wamerican (2020.12.07-2) ...
+Setting up systemd-timesyncd (255.4-1ubuntu8.19) ...
+Created symlink /etc/systemd/system/dbus-org.freedesktop.timesync1.service → /usr/lib/systemd/system/systemd-timesyncd.service.
+Created symlink /etc/systemd/system/sysinit.target.wants/systemd-timesyncd.service → /usr/lib/systemd/system/systemd-timesyncd.service.
+Setting up vsftpd (3.0.5-0ubuntu3.1) ...
+Created symlink /etc/systemd/system/multi-user.target.wants/vsftpd.service → /usr/lib/systemd/system/vsftpd.service.
+Setting up libcrack2:amd64 (2.9.6-5.1build2) ...
+Setting up python3-apparmor (4.0.1really4.0.1-0ubuntu0.24.04.9) ...
+Setting up libauparse0t64:amd64 (1:3.1.2-2.1ubuntu0.1) ...
+Setting up auditd (1:3.1.2-2.1ubuntu0.1) ...
+Created symlink /etc/systemd/system/multi-user.target.wants/auditd.service → /usr/lib/systemd/system/auditd.service.
+Setting up cracklib-runtime (2.9.6-5.1build2) ...
+Setting up libpwquality1:amd64 (1.4.5-3build1) ...
+Setting up apparmor-utils (4.0.1really4.0.1-0ubuntu0.24.04.9) ...
+Setting up audispd-plugins (1:3.1.2-2.1ubuntu0.1) ...
+Setting up libpam-pwquality:amd64 (1.4.5-3build1) ...
+Processing triggers for dbus (1.14.10-4ubuntu4.1) ...
+Processing triggers for libc-bin (2.39-0ubuntu8.12) ...
+Processing triggers for man-db (2.12.0-4build2) ...
+Not building database; man-db/auto-update is not 'true'.
+Processing triggers for dictionaries-common (1.29.7) ...
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ /etc/needrestart/restart.d/dbus.service
+ systemctl restart docker.service
+ systemctl restart getty@tty1.service
+ systemctl restart hosted-compute-agent.service
+ systemctl restart networkd-dispatcher.service
+ systemctl restart serial-getty@ttyS0.service
+ systemctl restart systemd-logind.service
+ systemctl restart walinuxagent.service
+
+No containers need to be restarted.
+
+User sessions running outdated binaries:
+ runner @ user manager service: systemd[1089]
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+Synchronizing state of vsftpd.service with SysV service script with /usr/lib/systemd/systemd-sysv-install.
+Executing: /usr/lib/systemd/systemd-sysv-install disable vsftpd
+Removed "/etc/systemd/system/multi-user.target.wants/vsftpd.service".
+[harden] SSH-001..004
+[harden] FW-001
+Default incoming policy changed to 'deny'
+(be sure to update your rules accordingly)
+Default outgoing policy changed to 'allow'
+(be sure to update your rules accordingly)
+Rules updated
+Rules updated (v6)
+Firewall is active and enabled on system startup
+[harden] PWD-001
+[harden] LOCK-001 (pam_faillock via pam-auth-update profiles)
+[harden] UPD-001 / PKG-001
+Created symlink /etc/systemd/system/timers.target.wants/apt-daily.timer → /usr/lib/systemd/system/apt-daily.timer.
+Created symlink /etc/systemd/system/timers.target.wants/apt-daily-upgrade.timer → /usr/lib/systemd/system/apt-daily-upgrade.timer.
+[harden] AUD-001 / LOG-001 / TIME-001
+Synchronizing state of auditd.service with SysV service script with /usr/lib/systemd/systemd-sysv-install.
+Executing: /usr/lib/systemd/systemd-sysv-install enable auditd
+[harden] SUDO-001
+/etc/sudoers.d/runner: bad permissions, should be mode 0440
+/etc/sudoers: parsed OK
+/etc/sudoers.d/01-rdf: parsed OK
+/etc/sudoers.d/90-cloud-init-users: parsed OK
+/etc/sudoers.d/README: parsed OK
+[harden] FAILED (line 106): visudo -c
+[harden] KRN-001 / KRN-002
+[harden] MAC-001
+Synchronizing state of apparmor.service with SysV service script with /usr/lib/systemd/systemd-sysv-install.
+Executing: /usr/lib/systemd/systemd-sysv-install enable apparmor
+[harden] FS-002
+[harden] CRON-001
+[harden] FILE-002
+[harden] BAN-001
+[harden] USR-001
+[harden] FS-001 (last: noexec /tmp)
+[harden] lab marker
+[harden] steps failed: 1
+[harden] done: lab-06 hardened (run 'python3 cli.py collect' to confirm 25/25 COMPLIANT)

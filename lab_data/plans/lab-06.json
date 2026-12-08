@@ -1,0 +1,101 @@
+{
+ "asset_id": "lab-06",
+ "seed": 2026,
+ "start": "2026-12-08T06:22:00Z",
+ "end": "2026-12-08T08:22:00Z",
+ "episodes": [
+  {
+   "episode_id": "lab-06-E001",
+   "injection_id": "ssh_x11_forwarding",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T06:28:00Z",
+   "revert_at": "2026-12-08T06:34:01Z"
+  },
+  {
+   "episode_id": "lab-06-E002",
+   "injection_id": "benign_sshd_comment",
+   "kind": "BENIGN",
+   "apply_at": "2026-12-08T06:36:34Z",
+   "revert_at": "2026-12-08T06:44:13Z"
+  },
+  {
+   "episode_id": "lab-06-E003",
+   "injection_id": "aslr_off",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T06:45:47Z",
+   "revert_at": "2026-12-08T06:55:25Z"
+  },
+  {
+   "episode_id": "lab-06-E004",
+   "injection_id": "var_tmp_no_sticky",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T06:48:42Z",
+   "revert_at": "2026-12-08T07:02:39Z"
+  },
+  {
+   "episode_id": "lab-06-E005",
+   "injection_id": "umask_weak",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T07:04:23Z",
+   "revert_at": "2026-12-08T07:11:44Z"
+  },
+  {
+   "episode_id": "lab-06-E006",
+   "injection_id": "sudo_nopasswd",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T07:13:08Z",
+   "revert_at": "2026-12-08T07:22:41Z"
+  },
+  {
+   "episode_id": "lab-06-E007",
+   "injection_id": "benign_ufw_rule",
+   "kind": "BENIGN",
+   "apply_at": "2026-12-08T07:25:01Z",
+   "revert_at": "2026-12-08T07:30:05Z"
+  },
+  {
+   "episode_id": "lab-06-E008",
+   "injection_id": "uid0_backdoor",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T07:32:09Z",
+   "revert_at": "2026-12-08T07:37:06Z"
+  },
+  {
+   "episode_id": "lab-06-E009",
+   "injection_id": "weak_password_length",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T07:38:59Z",
+   "revert_at": "2026-12-08T07:47:46Z"
+  },
+  {
+   "episode_id": "lab-06-E010",
+   "injection_id": "benign_ufw_rule",
+   "kind": "BENIGN",
+   "apply_at": "2026-12-08T07:50:10Z",
+   "revert_at": "2026-12-08T07:55:59Z"
+  },
+  {
+   "episode_id": "lab-06-E011",
+   "injection_id": "banner_os_leak",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T07:57:46Z",
+   "revert_at": "2026-12-08T08:05:14Z"
+  },
+  {
+   "episode_id": "lab-06-E012",
+   "injection_id": "prohibited_service",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T08:07:08Z",
+   "revert_at": "2026-12-08T08:13:56Z"
+  },
+  {
+   "episode_id": "lab-06-E013",
+   "injection_id": "sshd_config_world_readable",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T08:09:22Z",
+   "revert_at": "2026-12-08T08:18:20Z"
+  }
+ ],
+ "generator": "lab/campaign.py make_plan v1",
+ "excluded": {}
+}

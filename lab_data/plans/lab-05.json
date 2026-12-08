@@ -1,0 +1,115 @@
+{
+ "asset_id": "lab-05",
+ "seed": 2026,
+ "start": "2026-12-08T06:23:00Z",
+ "end": "2026-12-08T08:23:00Z",
+ "episodes": [
+  {
+   "episode_id": "lab-05-E001",
+   "injection_id": "ssh_root_login",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T06:29:00Z",
+   "revert_at": "2026-12-08T06:38:06Z"
+  },
+  {
+   "episode_id": "lab-05-E002",
+   "injection_id": "aslr_off",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T06:40:57Z",
+   "revert_at": "2026-12-08T06:48:26Z"
+  },
+  {
+   "episode_id": "lab-05-E003",
+   "injection_id": "logging_volatile",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T06:51:24Z",
+   "revert_at": "2026-12-08T06:56:46Z"
+  },
+  {
+   "episode_id": "lab-05-E004",
+   "injection_id": "uid0_backdoor",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T06:58:13Z",
+   "revert_at": "2026-12-08T07:05:49Z"
+  },
+  {
+   "episode_id": "lab-05-E005",
+   "injection_id": "ssh_x11_forwarding",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T07:07:08Z",
+   "revert_at": "2026-12-08T07:13:23Z"
+  },
+  {
+   "episode_id": "lab-05-E006",
+   "injection_id": "var_tmp_no_sticky",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T07:09:46Z",
+   "revert_at": "2026-12-08T07:15:26Z"
+  },
+  {
+   "episode_id": "lab-05-E007",
+   "injection_id": "shadow_world_readable",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T07:17:55Z",
+   "revert_at": "2026-12-08T07:24:53Z"
+  },
+  {
+   "episode_id": "lab-05-E008",
+   "injection_id": "benign_ufw_rule",
+   "kind": "BENIGN",
+   "apply_at": "2026-12-08T07:26:30Z",
+   "revert_at": "2026-12-08T07:32:19Z"
+  },
+  {
+   "episode_id": "lab-05-E009",
+   "injection_id": "umask_weak",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T07:34:44Z",
+   "revert_at": "2026-12-08T07:40:14Z"
+  },
+  {
+   "episode_id": "lab-05-E010",
+   "injection_id": "ufw_disabled",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T07:42:20Z",
+   "revert_at": "2026-12-08T07:48:06Z"
+  },
+  {
+   "episode_id": "lab-05-E011",
+   "injection_id": "lockout_too_lenient",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T07:49:20Z",
+   "revert_at": "2026-12-08T07:55:42Z"
+  },
+  {
+   "episode_id": "lab-05-E012",
+   "injection_id": "auditd_disabled",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T07:57:04Z",
+   "revert_at": "2026-12-08T08:04:22Z"
+  },
+  {
+   "episode_id": "lab-05-E013",
+   "injection_id": "weak_password_length",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T07:59:04Z",
+   "revert_at": "2026-12-08T08:05:51Z"
+  },
+  {
+   "episode_id": "lab-05-E014",
+   "injection_id": "banner_os_leak",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T08:07:24Z",
+   "revert_at": "2026-12-08T08:12:42Z"
+  },
+  {
+   "episode_id": "lab-05-E015",
+   "injection_id": "ssh_password_auth",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T08:08:49Z",
+   "revert_at": "2026-12-08T08:16:09Z"
+  }
+ ],
+ "generator": "lab/campaign.py make_plan v1",
+ "excluded": {}
+}

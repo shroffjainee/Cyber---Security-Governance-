@@ -1,0 +1,25 @@
+ACC-001   COMPLIANT      root is the only UID 0 account and all passwords are shadowed
+AUD-001   COMPLIANT      auditd is installed, enabled and running
+BAN-001   COMPLIANT      Login banners present and do not disclose OS details
+CRON-001  COMPLIANT      Cron files and directories are restricted to root
+FILE-001  COMPLIANT      All account database files match the ownership/permission baseline
+FILE-002  COMPLIANT      Temporary directories have the sticky bit
+FS-001    COMPLIANT      /tmp and /dev/shm are mounted with restrictive options
+FS-002    COMPLIANT      Unused filesystem modules are disabled
+FW-001    COMPLIANT      UFW is active with a restrictive default inbound policy
+KRN-001   COMPLIANT      Kernel network parameters meet policy
+KRN-002   COMPLIANT      ASLR, ptrace restriction and core-dump restriction are in force
+LOCK-001  COMPLIANT      Account lockout configured within policy limits
+LOG-001   COMPLIANT      Logging is active and persistent
+MAC-001   COMPLIANT      AppArmor is enabled
+PKG-001   COMPLIANT      No security updates are waiting to be installed
+PWD-001   COMPLIANT      Password quality and ageing meet policy
+SSH-001   COMPLIANT      PermitRootLogin is 'no' via sshd -T
+SSH-002   COMPLIANT      Password and keyboard-interactive authentication are disabled
+SSH-003   COMPLIANT      SSH session settings meet policy
+SSH-004   COMPLIANT      sshd configuration files are root-owned and not readable by others
+SUDO-001  COMPLIANT      sudo requires authentication, uses a pty and keeps a log
+SVC-001   COMPLIANT      No prohibited services running or enabled
+TIME-001  COMPLIANT      One time-synchronisation daemon is active
+UPD-001   COMPLIANT      Automatic security updates are configured and scheduled
+USR-001   COMPLIANT      Default umask and shell timeout meet policy
