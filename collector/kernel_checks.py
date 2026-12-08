@@ -95,11 +95,16 @@ def collect_apparmor(ctx: Context) -> dict[str, Any]:
         profiles_loaded = len(modes)
         enforce = modes.count("enforce")
         complain = modes.count("complain")
-        unconfined_mode = len(modes) - enforce - complain
+        # Ubuntu 24.04 ships many profiles in the deliberate "unconfined" mode (they only
+        # mediate unprivileged user namespaces), so those are counted separately, not as gaps.
+        unconfined = modes.count("unconfined")
+        unconfined_mode = len(modes) - enforce - complain - unconfined
     else:
         lim.append("Loaded profile list needs root (/sys/kernel/security/apparmor/profiles).")
     ev = {"apparmor_enabled": enabled, "apparmor_installed": pkg, "profiles_loaded": profiles_loaded,
-          "profiles_enforce": enforce, "profiles_complain": complain, "profiles_other_mode": unconfined_mode}
+          "profiles_enforce": enforce, "profiles_complain": complain,
+          "profiles_unconfined_by_design": unconfined if profiles_text and not err else None,
+          "profiles_other_mode": unconfined_mode}
     status = "ERROR" if enabled is None and pkg is None else ("PARTIAL" if errors else "OK")
     return make_check("MAC-001", "AppArmor mandatory access control enabled", status, ev, sources, errors, lim)
 

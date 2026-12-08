@@ -63,3 +63,12 @@ def test_rejects_other_xml_and_xxe():
         parse_oval_results(b"<report/>")
     with pytest.raises(ReportFormatError):
         parse_oval_results(b'<?xml version="1.0"?><!DOCTYPE x [<!ENTITY e SYSTEM "file:///etc/passwd">]><oval_results>&e;</oval_results>')
+
+
+def test_slim_results_keeps_findings():
+    from vulnerability.oval_importer import slim_results
+    full, slim = parse_oval_results(FIXTURE), parse_oval_results(slim_results(FIXTURE))
+    assert slim["hits"] == full["hits"] and slim["timestamp"] == full["timestamp"]
+    for h in full["hits"]:
+        assert {k: slim["meta"][h][k] for k in ("title", "cves", "cvss", "usn")} == \
+               {k: full["meta"][h][k] for k in ("title", "cves", "cvss", "usn")}

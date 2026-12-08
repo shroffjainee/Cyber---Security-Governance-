@@ -178,13 +178,18 @@ def evaluate(db: Database, truth_dir: str | Path, interval_minutes: float = 15.0
             seen = sorted({st.get(e.check_id) for _, _, st in inside})
             episode_rows.append({**_row(e), "result": "MISSED", "statuses_seen": seen})
 
+    # A check that already failed in an asset's first (baseline) assessment cannot be
+    # evaluated on that asset: its later NON_COMPLIANT results are not attributable to
+    # an injection.  Such (asset, check) pairs are reported and left out of FP counting.
+    not_baseline = {asset: sorted(c for c, s in series[0][2].items() if s != "COMPLIANT")
+                    for asset, series in obs.items() if series}
     undetermined = total = 0
     for asset, series in obs.items():
         for t, _, st in series:
             for cid, s in st.items():
                 total += 1
                 undetermined += s in ("UNKNOWN", "ERROR")
-                if s != "NON_COMPLIANT" or cid not in per_check:
+                if s != "NON_COMPLIANT" or cid not in per_check or cid in not_baseline.get(asset, []):
                     continue
                 active = any(a <= t <= b for a, b in windows[(asset, cid)])
                 per_check[cid]["tp_obs" if active else "fp_obs"] += 1
@@ -214,6 +219,7 @@ def evaluate(db: Database, truth_dir: str | Path, interval_minutes: float = 15.0
         "undetermined_rate": _r(undetermined / total) if total else None,
         "risk_increased_on_detection": _r(risk_up / risk_total) if risk_total else None,
         "collection_cost": collection_cost(data_dir),
+        "not_compliant_at_baseline": {a: c for a, c in not_baseline.items() if c},
         "episodes": episode_rows,
     }
 
@@ -251,6 +257,8 @@ def write_report(result: dict[str, Any], out_dir: str | Path) -> list[Path]:
              f"| Benign changes without false alarm | {result['benign_without_false_alarm']} |",
              f"| Undetermined (UNKNOWN/ERROR) rate | {result['undetermined_rate']} |",
              f"| Risk score rose on detection | {result['risk_increased_on_detection']} |",
+             f"| Asset/check pairs not compliant at baseline (excluded) | "
+             f"{sum(len(v) for v in result.get('not_compliant_at_baseline', {}).values())} |",
              f"| Collector run time median / p95 (ms) | "
              f"{(result.get('collection_cost') or {}).get('median_ms')} / {(result.get('collection_cost') or {}).get('p95_ms')} |", "",
              "| Check | Episodes | Detected | Missed | Unobservable | Recall | Precision | Median latency (min) |",

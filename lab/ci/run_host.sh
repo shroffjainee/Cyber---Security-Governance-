@@ -27,7 +27,8 @@ oval_scan() {
   local out="$DATA/oval/$ASSET/$(stamp).xml"
   if command -v oscap >/dev/null && [ -f /tmp/oval.xml ]; then
     oscap oval eval --results "$out" /tmp/oval.xml > /dev/null 2>"$DATA/meta/$ASSET-oscap.err" \
-      && log "OVAL scan -> $out" || log "oscap failed (see meta/$ASSET-oscap.err)"
+      && python3 -m vulnerability.oval_importer --slim "$out" \
+      && log "OVAL scan -> $out ($(stat -c %s "$out") bytes)" || log "oscap failed (see meta/$ASSET-oscap.err)"
   fi
 }
 log "OVAL feed + scanner"

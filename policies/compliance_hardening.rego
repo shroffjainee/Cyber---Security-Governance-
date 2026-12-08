@@ -117,7 +117,7 @@ hspec := {
 			{"f": "apparmor_installed", "op": "eq", "v": true, "label": "apparmor package installed"},
 			{"f": "apparmor_enabled", "op": "eq", "v": true, "label": "AppArmor enabled in kernel"},
 			{"f": "profiles_loaded", "op": "ge", "v": 1, "label": "loaded profiles", "optional": true},
-			{"f": "profiles_other_mode", "op": "eq", "v": 0, "label": "profiles not in enforce/complain", "optional": true},
+			{"f": "profiles_other_mode", "op": "eq", "v": 0, "label": "profiles in kill/prompt or unknown mode", "optional": true},
 		],
 	},
 	"FS-001": {

@@ -8,7 +8,11 @@
 # Safe for Vagrant: SSH stays key-based on port 22 (allowed through UFW), and
 # the vagrant user's NOPASSWD sudo rule is kept as a documented lab exception
 # (policy_params.sudo_nopasswd_allowed in lab/config/asset_policy.lab.json).
-set -euo pipefail
+set -uo pipefail
+# Keep going if one step fails: the baseline check afterwards shows exactly
+# which controls are not compliant, and those are left out of the campaign.
+FAILED=0
+trap 'echo "[harden] FAILED (line $LINENO): $BASH_COMMAND" >&2; FAILED=$((FAILED+1))' ERR
 ASSET_ID="${1:?usage: harden_baseline.sh <asset-id>}"
 [ "$(id -u)" -eq 0 ] || { echo "run as root"; exit 1; }
 . /etc/os-release
@@ -38,6 +42,7 @@ ClientAliveCountMax 3
 EOF
 chown root:root /etc/ssh/sshd_config /etc/ssh/sshd_config.d/*.conf
 chmod 600 /etc/ssh/sshd_config /etc/ssh/sshd_config.d/*.conf
+mkdir -p /run/sshd && chmod 755 /run/sshd   # socket-activated sshd creates it only on first connection
 sshd -t
 systemctl reload-or-restart ssh 2>/dev/null || systemctl restart ssh.socket 2>/dev/null || true
 
@@ -96,11 +101,15 @@ Defaults use_pty
 Defaults logfile="/var/log/sudo.log"
 EOF
 chmod 440 /etc/sudoers.d/01-rdf
+# cloud-init grants the unused 'ubuntu' account passwordless sudo on cloud images
+[ -f /etc/sudoers.d/90-cloud-init-users ] && sed -i 's/^\([^#].*NOPASSWD.*\)$/# disabled by RDF lab: \1/' /etc/sudoers.d/90-cloud-init-users
 visudo -c
 id labuser >/dev/null 2>&1 || useradd -m -s /bin/bash labuser    # referenced by the sudo injection
 
 log "KRN-001 / KRN-002"
-cat > /etc/sysctl.d/60-rdf-hardening.conf <<'EOF'
+# Docker turns IP forwarding back on whenever it starts; lab hosts do not need it.
+systemctl disable --now docker.socket docker.service containerd.service 2>/dev/null || true
+cat > /etc/sysctl.d/99-zz-rdf-hardening.conf <<'EOF'
 net.ipv4.ip_forward = 0
 net.ipv4.conf.all.send_redirects = 0
 net.ipv4.conf.default.send_redirects = 0
@@ -159,4 +168,5 @@ chmod 1777 /tmp
 log "lab marker"
 echo "${ASSET_ID}" > /etc/rdf-lab-target
 chmod 644 /etc/rdf-lab-target
+log "steps failed: ${FAILED}"
 log "done: ${ASSET_ID} hardened (run 'python3 cli.py collect' to confirm 25/25 COMPLIANT)"

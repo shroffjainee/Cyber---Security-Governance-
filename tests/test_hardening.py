@@ -343,3 +343,10 @@ def test_sudo_documented_exception(opa, base):
     assert statuses(opa, d)["SUDO-001"] == "COMPLIANT"
     d["checks"]["SUDO-001"]["evidence"]["nopasswd_rules"].append("labuser@/etc/sudoers.d/99-lab")
     assert statuses(opa, d)["SUDO-001"] == "NON_COMPLIANT"
+
+
+def test_apparmor_unconfined_by_design_is_not_a_gap(fs, ctx_factory):
+    root = fs({"sys/module/apparmor/parameters/enabled": "Y\n",
+               "sys/kernel/security/apparmor/profiles": "a (enforce)\nb (unconfined)\nc (unconfined)\n"})
+    e = collect_apparmor(ctx_factory(root, dict([dpkg("apparmor", True)])))["evidence"]
+    assert e["profiles_unconfined_by_design"] == 2 and e["profiles_other_mode"] == 0
