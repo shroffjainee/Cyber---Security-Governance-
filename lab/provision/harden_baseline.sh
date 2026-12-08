@@ -24,7 +24,7 @@ log "packages"
 apt-get update -q
 apt-get -y -q -o Dpkg::Options::=--force-confold upgrade
 apt-get -y -q install openssh-server ufw libpam-pwquality unattended-upgrades auditd audispd-plugins \
-  apparmor apparmor-utils rsyslog cron sudo systemd-timesyncd python3 python3-jsonschema vsftpd
+  apparmor apparmor-utils rsyslog cron sudo systemd-timesyncd python3 python3-jsonschema python3-defusedxml vsftpd
 systemctl disable --now vsftpd            # installed but off: SVC-001 injection starts it
 systemctl disable --now chrony 2>/dev/null || true
 
