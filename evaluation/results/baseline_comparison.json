@@ -1,0 +1,187 @@
+{
+  "table": [
+    {
+      "asset_id": "syn-web-dmz",
+      "criticality": "Critical",
+      "data_origin": "SYNTHETIC",
+      "max_cvss": 6.1,
+      "high_findings": 0,
+      "has_scan": true,
+      "non_compliant": 2,
+      "undetermined": 0,
+      "risk_score": 46.49,
+      "risk_status": "COMPLETE",
+      "risk_band": "Medium",
+      "rank_cvss_only": 2,
+      "rank_compliance_only": 1,
+      "rank_proposed": 1
+    },
+    {
+      "asset_id": "syn-db-core",
+      "criticality": "Critical",
+      "data_origin": "SYNTHETIC",
+      "max_cvss": 9.8,
+      "high_findings": 1,
+      "has_scan": true,
+      "non_compliant": 0,
+      "undetermined": 0,
+      "risk_score": 42.54,
+      "risk_status": "COMPLETE",
+      "risk_band": "Medium",
+      "rank_cvss_only": 1,
+      "rank_compliance_only": 3,
+      "rank_proposed": 2
+    },
+    {
+      "asset_id": "syn-dev-box",
+      "criticality": "Low",
+      "data_origin": "SYNTHETIC",
+      "max_cvss": 9.8,
+      "high_findings": 1,
+      "has_scan": true,
+      "non_compliant": 1,
+      "undetermined": 0,
+      "risk_score": 36.69,
+      "risk_status": "COMPLETE",
+      "risk_band": "Medium",
+      "rank_cvss_only": 1,
+      "rank_compliance_only": 2,
+      "rank_proposed": 3
+    },
+    {
+      "asset_id": "syn-jump-host",
+      "criticality": "High",
+      "data_origin": "SYNTHETIC",
+      "max_cvss": 6.1,
+      "high_findings": 0,
+      "has_scan": true,
+      "non_compliant": 2,
+      "undetermined": 0,
+      "risk_score": 29.99,
+      "risk_status": "COMPLETE",
+      "risk_band": "Medium",
+      "rank_cvss_only": 2,
+      "rank_compliance_only": 1,
+      "rank_proposed": 4
+    },
+    {
+      "asset_id": "syn-file-srv",
+      "criticality": "High",
+      "data_origin": "SYNTHETIC",
+      "max_cvss": 2.6,
+      "high_findings": 0,
+      "has_scan": true,
+      "non_compliant": 1,
+      "undetermined": 0,
+      "risk_score": 25.51,
+      "risk_status": "COMPLETE",
+      "risk_band": "Medium",
+      "rank_cvss_only": 3,
+      "rank_compliance_only": 2,
+      "rank_proposed": 5
+    },
+    {
+      "asset_id": "syn-kiosk",
+      "criticality": "Medium",
+      "data_origin": "SYNTHETIC",
+      "max_cvss": 2.6,
+      "high_findings": 0,
+      "has_scan": true,
+      "non_compliant": 0,
+      "undetermined": 0,
+      "risk_score": 13.54,
+      "risk_status": "COMPLETE",
+      "risk_band": "Low",
+      "rank_cvss_only": 3,
+      "rank_compliance_only": 3,
+      "rank_proposed": 6
+    }
+  ],
+  "kendall_tau": {
+    "proposed_vs_cvss_only": 0.533,
+    "proposed_vs_compliance_only": 0.267,
+    "cvss_only_vs_compliance_only": 0.0
+  },
+  "top2_overlap": {
+    "proposed_vs_cvss_only": 0.5,
+    "proposed_vs_compliance_only": 0.2
+  },
+  "sensitivity_scores": {
+    "syn-web-dmz": {
+      "compliance_heavy": 41.56,
+      "drift_heavy": 51.09,
+      "equal": 55.68,
+      "vulnerability_heavy": 46.17
+    },
+    "syn-db-core": {
+      "compliance_heavy": 31.7,
+      "drift_heavy": 35.31,
+      "equal": 43.08,
+      "vulnerability_heavy": 53.39
+    },
+    "syn-dev-box": {
+      "compliance_heavy": 26.05,
+      "drift_heavy": 29.11,
+      "equal": 25.61,
+      "vulnerability_heavy": 47.64
+    },
+    "syn-jump-host": {
+      "compliance_heavy": 24.78,
+      "drift_heavy": 25.05,
+      "equal": 32.33,
+      "vulnerability_heavy": 36.18
+    },
+    "syn-file-srv": {
+      "compliance_heavy": 23.55,
+      "drift_heavy": 29.32,
+      "equal": 34.97,
+      "vulnerability_heavy": 24.06
+    },
+    "syn-kiosk": {
+      "compliance_heavy": 10.69,
+      "drift_heavy": 11.64,
+      "equal": 17.25,
+      "vulnerability_heavy": 16.39
+    }
+  },
+  "sensitivity_ranks": {
+    "equal": {
+      "syn-web-dmz": 1,
+      "syn-db-core": 2,
+      "syn-dev-box": 5,
+      "syn-jump-host": 4,
+      "syn-file-srv": 3,
+      "syn-kiosk": 6
+    },
+    "vulnerability_heavy": {
+      "syn-web-dmz": 3,
+      "syn-db-core": 1,
+      "syn-dev-box": 2,
+      "syn-jump-host": 4,
+      "syn-file-srv": 5,
+      "syn-kiosk": 6
+    },
+    "compliance_heavy": {
+      "syn-web-dmz": 1,
+      "syn-db-core": 2,
+      "syn-dev-box": 3,
+      "syn-jump-host": 4,
+      "syn-file-srv": 5,
+      "syn-kiosk": 6
+    },
+    "drift_heavy": {
+      "syn-web-dmz": 1,
+      "syn-db-core": 2,
+      "syn-dev-box": 4,
+      "syn-jump-host": 5,
+      "syn-file-srv": 3,
+      "syn-kiosk": 6
+    }
+  },
+  "sensitivity_tau_vs_default": {
+    "equal": 0.6,
+    "vulnerability_heavy": 0.733,
+    "compliance_heavy": 1.0,
+    "drift_heavy": 0.733
+  }
+}

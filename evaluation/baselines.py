@@ -31,7 +31,7 @@ from vulnerability.greenbone_importer import import_report
 
 CRIT = dict(syn.SAMPLE_FINDINGS[0])
 MED = {"id": "m1", "name": "Apache HTTP Server outdated (synthetic)", "oid": "1.3.6.1.4.1.25623.1.0.900010",
-       "port": "80/tcp", "severity": 6.1, "threat": "Medium", "cves": ["CVE-2024-0001"]}
+       "port": "80/tcp", "severity": 6.1, "threat": "Medium", "cves": ["CVE-2021-41773"]}
 LOW = dict(syn.SAMPLE_FINDINGS[2])
 
 # asset_id, criticality, findings, {check: evidence changes} applied at day 1 (drift), changes present from day 0

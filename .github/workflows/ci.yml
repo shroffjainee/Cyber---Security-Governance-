@@ -1,0 +1,40 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        python: ["3.10", "3.12"]
+    env:
+      OPA_VERSION: "1.4.2"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+      - name: Install OPA
+        run: |
+          curl -sSL -o opa "https://github.com/open-policy-agent/opa/releases/download/v${OPA_VERSION}/opa_linux_amd64_static"
+          chmod 755 opa && sudo mv opa /usr/local/bin/opa && opa version
+      - name: Rego checks and unit tests
+        run: |
+          opa fmt --list --fail policies/
+          opa check --strict policies/
+          opa test policies/ -v
+      - name: Python tests
+        run: pytest -q
+      - name: Reproducible synthetic evaluation
+        run: python cli.py evaluate-scenarios
+      - name: Shell scripts parse
+        run: for f in lab/provision/*.sh; do bash -n "$f"; done

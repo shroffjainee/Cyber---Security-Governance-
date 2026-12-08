@@ -30,6 +30,12 @@ def build_demo(db_path: str | Path) -> None:
     db = Database(db_path)
     db.init_schema()
     cfg, model, runner = load_asset_policy(), load_risk_model(), OPARunner()
+    # Real public data: the CISA KEV snapshot shipped in sample_data/ (the hosts and scans stay SYNTHETIC).
+    from core.config import PROJECT_ROOT
+    from vulnerability.threat_intel import import_feed
+    kev = PROJECT_ROOT / "sample_data" / "threat_intel" / "known_exploited_vulnerabilities.json"
+    if kev.exists():
+        import_feed(db, "kev", kev)
     # Demo timeline ends today so the dashboard shows current (not stale) synthetic data.
     anchor = utc_now().replace(hour=8, minute=0, second=0) - timedelta(days=13)
 

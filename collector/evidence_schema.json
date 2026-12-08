@@ -18,9 +18,10 @@
       }
     },
     "policy_params": {"type": "object"},
+    "collection_ms": {"type": "number", "minimum": 0},
     "checks": {
       "type": "object",
-      "propertyNames": {"enum": ["SSH-001", "SSH-002", "FW-001", "SVC-001", "FILE-001", "PWD-001", "LOCK-001", "UPD-001"]},
+      "propertyNames": {"pattern": "^[A-Z]{2,5}-[0-9]{3}$"},
       "additionalProperties": {
         "type": "object",
         "required": ["check_id", "title", "collected_at", "collector_status", "evidence", "sources", "errors"],

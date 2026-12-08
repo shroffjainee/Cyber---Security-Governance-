@@ -1,0 +1,134 @@
+{
+  "_comment": "LAB configuration: three hardened Ubuntu 24.04 VMs (see lab/README.md). The vagrant user's NOPASSWD sudo rule is a documented lab exception.",
+  "assets": [
+    {
+      "asset_id": "lab-web",
+      "hostname": "lab-web",
+      "ip_address": "192.168.56.11",
+      "criticality": "Critical",
+      "description": "Lab web server (internet-facing role)"
+    },
+    {
+      "asset_id": "lab-db",
+      "hostname": "lab-db",
+      "ip_address": "192.168.56.12",
+      "criticality": "High",
+      "description": "Lab database server (internal, holds data)"
+    },
+    {
+      "asset_id": "lab-dev",
+      "hostname": "lab-dev",
+      "ip_address": "192.168.56.13",
+      "criticality": "Medium",
+      "description": "Lab developer workstation/server"
+    }
+  ],
+  "policy_params": {
+    "ssh_allowed_permit_root_login": [
+      "no"
+    ],
+    "ssh_password_authentication_allowed": false,
+    "ssh_absent_is_compliant": true,
+    "firewall_tool": "ufw",
+    "firewall_allowed_default_incoming": [
+      "deny",
+      "reject"
+    ],
+    "services_denylist": [
+      "telnet",
+      "telnetd",
+      "inetutils-telnetd",
+      "rsh",
+      "rlogin",
+      "rexec",
+      "vsftpd",
+      "proftpd",
+      "pure-ftpd",
+      "tftpd-hpa",
+      "xinetd",
+      "avahi-daemon",
+      "cups",
+      "cups-browsed",
+      "snmpd",
+      "rpcbind",
+      "nfs-server",
+      "smbd",
+      "nmbd",
+      "slapd",
+      "isc-dhcp-server",
+      "squid",
+      "dovecot"
+    ],
+    "services_allowlist_mode": false,
+    "services_allowlist": [],
+    "file_baseline": {
+      "/etc/passwd": {
+        "owner": "root",
+        "groups": [
+          "root"
+        ],
+        "max_mode": "0644"
+      },
+      "/etc/shadow": {
+        "owner": "root",
+        "groups": [
+          "root",
+          "shadow"
+        ],
+        "max_mode": "0640"
+      },
+      "/etc/group": {
+        "owner": "root",
+        "groups": [
+          "root"
+        ],
+        "max_mode": "0644"
+      },
+      "/etc/gshadow": {
+        "owner": "root",
+        "groups": [
+          "root",
+          "shadow"
+        ],
+        "max_mode": "0640"
+      }
+    },
+    "password_min_length": 14,
+    "password_min_classes": 3,
+    "password_max_days": 365,
+    "password_min_days": 1,
+    "lockout_max_deny": 5,
+    "lockout_min_unlock_time": 900,
+    "updates_require_security_origin": true,
+    "updates_require_timer": true,
+    "ssh_max_auth_tries": 4,
+    "ssh_max_login_grace_time": 60,
+    "ssh_max_client_alive_interval": 900,
+    "kernel_ip_forward_allowed": false,
+    "fs_unused_modules": [
+      "cramfs",
+      "freevxfs",
+      "hfs",
+      "hfsplus",
+      "jffs2",
+      "udf"
+    ],
+    "tmp_required_options": [
+      "nodev",
+      "nosuid",
+      "noexec"
+    ],
+    "user_min_umask": "027",
+    "shell_max_tmout": 900,
+    "pkg_max_pending_security": 0,
+    "banner_required": true,
+    "pkg_max_lists_age_days": 7,
+    "sudo_nopasswd_allowed": [
+      "vagrant"
+    ]
+  },
+  "collector": {
+    "command_timeout_seconds": 15,
+    "max_file_bytes": 1048576
+  }
+}

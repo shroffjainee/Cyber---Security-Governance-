@@ -7,6 +7,8 @@ Examples (run from the project directory):
   python cli.py collect --asset-id ubuntu-vm-01 --out evidence.json
   python cli.py evaluate --evidence evidence.json
   python cli.py import-greenbone --asset-id ubuntu-vm-01 --file report.xml
+  python cli.py fetch-intel                                     # CISA KEV + FIRST EPSS (needs internet)
+  python cli.py import-intel --kind kev --file known_exploited_vulnerabilities.json
   python cli.py score --asset-id ubuntu-vm-01
   python cli.py set-criticality --asset-id ubuntu-vm-01 --level Critical
   python cli.py demo                                             # SYNTHETIC demo DB
@@ -130,6 +132,77 @@ def cmd_import(args) -> int:
     return 0
 
 
+def cmd_import_intel(args) -> int:
+    from vulnerability.threat_intel import FeedFormatError, import_feed
+    db = _db(args)
+    try:
+        print(json.dumps(import_feed(db, args.kind, args.file), indent=2))
+    except (FeedFormatError, ValueError) as exc:
+        print(f"Import failed: {exc}", file=sys.stderr)
+        return 2
+    return 0
+
+
+def cmd_fetch_intel(args) -> int:
+    from vulnerability.threat_intel import download, import_feed
+    db = _db(args)
+    for kind in args.kind:
+        path = download(kind, args.dir, args.url if len(args.kind) == 1 else None)
+        print(f"downloaded {path}")
+        print(json.dumps(import_feed(db, kind, path), indent=2))
+    return 0
+
+
+def cmd_ingest(args) -> int:
+    from assessment.ingest import ingest
+    db = _db(args)
+    out = ingest(db, load_asset_policy(), load_risk_model(), args.data_dir, _runner(), args.asset_id or None,
+                 score=not args.no_score)
+    print(json.dumps(out, indent=2))
+    return 0 if not out["errors"] else 1
+
+
+def cmd_eval_lab(args) -> int:
+    from evaluation.real_eval import evaluate, write_report
+    db = _db(args)
+    res = evaluate(db, args.truth_dir, args.interval, Path(args.truth_dir).parent)
+    for f in write_report(res, args.out):
+        print(f"wrote {f}")
+    print((Path(args.out) / "real_eval.md").read_text())
+    return 0
+
+
+def cmd_ahp(args) -> int:
+    from risk.ahp import AHPError, apply_to_model, group_weights, load_responses
+    try:
+        res = group_weights(load_responses(args.responses), args.max_cr)
+    except AHPError as exc:
+        print(f"AHP failed: {exc}", file=sys.stderr)
+        return 2
+    print(json.dumps(res, indent=2))
+    out = PROJECT_ROOT / "evaluation" / "results" / "ahp_weights.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(res, indent=2))
+    if args.apply or args.set_default:
+        apply_to_model(res, PROJECT_ROOT / "config" / "risk_model.json", set_default=args.set_default)
+        print("risk_model.json updated" + (" (AHP weights are now the default; model_version changed)" if args.set_default else ""))
+    return 0
+
+
+def cmd_expert_build(args) -> int:
+    from evaluation.expert_ranking import build
+    print(json.dumps(build(_db(args), args.out, args.cards, args.seed), indent=2))
+    return 0
+
+
+def cmd_expert_analyze(args) -> int:
+    from evaluation.expert_ranking import analyze
+    res = analyze(args.answers, args.key)
+    print(json.dumps(res, indent=2))
+    (Path(args.key).parent / "expert_ranking_result.json").write_text(json.dumps(res, indent=2))
+    return 0
+
+
 def cmd_score(args) -> int:
     from risk.risk_score import score_asset
     db = _db(args)
@@ -161,50 +234,6 @@ def cmd_build_site(args) -> int:
     from dashboard.export import build_site
     out = build_site(args.db, args.out)
     print(f"Web console written to {out} (open it in a browser, or publish the folder with GitHub Pages)")
-    return 0
-
-
-def cmd_monitor(args) -> int:
-    """Continuous compliance monitoring: re-assess every --interval seconds (Ctrl+C to stop)."""
-    import time
-    n = 0
-    print(f"Continuous monitoring of {args.asset_id} every {args.interval}s "
-          f"({'until stopped' if not args.count else f'{args.count} cycles'}); DB {args.db}")
-    try:
-        while True:
-            n += 1
-            print(f"\n--- cycle {n} ---")
-            rc = cmd_assess(argparse.Namespace(db=args.db, asset_id=args.asset_id, evidence=None, no_score=False))
-            if rc == 2:
-                print("Assessment FAILED in this cycle (stored as FAILED); monitoring continues.", file=sys.stderr)
-            if args.count and n >= args.count:
-                break
-            time.sleep(args.interval)
-    except KeyboardInterrupt:
-        print("\nMonitoring stopped by user.")
-    return 0
-
-
-def cmd_lab_report(args) -> int:
-    from evaluation.lab_experiment import analyse, write
-    if not Path(args.db).exists():
-        print(f"lab-report: database {args.db} not found - run `sudo bash lab/drift_experiment.sh all` first",
-              file=sys.stderr)
-        return 2
-    try:
-        res = analyse(args.db, args.asset_id)
-    except ValueError as exc:
-        print(f"lab-report: {exc}", file=sys.stderr)
-        return 2
-    write(res)
-    print((PROJECT_ROOT / "evaluation" / "results" / "lab_experiment.md").read_text())
-    return 0
-
-
-def cmd_figures(args) -> int:
-    from evaluation.figures import build_all
-    for path in build_all(args.db, args.lab_db, args.out):
-        print(f"  wrote {path}")
     return 0
 
 
@@ -250,6 +279,40 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--no-host-filter", action="store_true", help="attribute findings for all hosts to this asset")
     s.add_argument("--no-score", action="store_true")
     s.set_defaults(fn=cmd_import)
+    s = sub.add_parser("import-intel", help="import a downloaded CISA KEV / FIRST EPSS / NVD file")
+    s.add_argument("--kind", required=True, choices=["kev", "epss", "nvd"])
+    s.add_argument("--file", required=True)
+    s.set_defaults(fn=cmd_import_intel)
+    s = sub.add_parser("fetch-intel", help="download official KEV/EPSS feeds and import them (needs internet)")
+    s.add_argument("--kind", nargs="+", default=["kev", "epss"], choices=["kev", "epss"])
+    s.add_argument("--dir", default=str(PROJECT_ROOT / "data" / "intel"))
+    s.add_argument("--url", help="override the download URL (single --kind only)")
+    s.set_defaults(fn=cmd_fetch_intel)
+    s = sub.add_parser("ingest", help="replay lab_data/ (evidence + Greenbone reports) in time order")
+    s.add_argument("--data-dir", required=True)
+    s.add_argument("--asset-id", nargs="*")
+    s.add_argument("--no-score", action="store_true")
+    s.set_defaults(fn=cmd_ingest)
+    s = sub.add_parser("evaluate-lab", help="score detections against the lab ground truth")
+    s.add_argument("--truth-dir", required=True)
+    s.add_argument("--interval", type=float, default=15.0, help="collection interval in minutes")
+    s.add_argument("--out", default=str(PROJECT_ROOT / "evaluation" / "results" / "lab"))
+    s.set_defaults(fn=cmd_eval_lab)
+    s = sub.add_parser("ahp", help="derive component weights from expert pairwise comparisons")
+    s.add_argument("--responses", required=True, help="CSV: expert_id,pair,value (see docs/AHP_QUESTIONNAIRE.md)")
+    s.add_argument("--max-cr", type=float, default=0.10)
+    s.add_argument("--apply", action="store_true", help="store as alternative weight set 'ahp'")
+    s.add_argument("--set-default", action="store_true", help="make the AHP weights the model default")
+    s.set_defaults(fn=cmd_ahp)
+    s = sub.add_parser("expert-build", help="blind ranking questionnaire from lab scores")
+    s.add_argument("--out", default=str(PROJECT_ROOT / "evaluation" / "expert_ranking"))
+    s.add_argument("--cards", type=int, default=10)
+    s.add_argument("--seed", type=int, default=1)
+    s.set_defaults(fn=cmd_expert_build)
+    s = sub.add_parser("expert-analyze", help="compare expert rankings with the framework")
+    s.add_argument("--answers", required=True)
+    s.add_argument("--key", required=True)
+    s.set_defaults(fn=cmd_expert_analyze)
     s = sub.add_parser("score")
     s.add_argument("--asset-id", required=True)
     s.set_defaults(fn=cmd_score)
@@ -262,18 +325,6 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("build-site", help="export the database as a static web console (docs/index.html)")
     s.add_argument("--out", default=str(PROJECT_ROOT / "docs" / "index.html"))
     s.set_defaults(fn=cmd_build_site)
-    s = sub.add_parser("monitor", help="continuous monitoring: assess repeatedly at a fixed interval")
-    s.add_argument("--asset-id", required=True)
-    s.add_argument("--interval", type=int, default=3600, help="seconds between assessments (default 3600)")
-    s.add_argument("--count", type=int, default=0, help="stop after N cycles (0 = run until Ctrl+C)")
-    s.set_defaults(fn=cmd_monitor)
-    s = sub.add_parser("lab-report", help="analyse the controlled lab drift experiment (real host runs)")
-    s.add_argument("--asset-id", default="lab-ubuntu-container")
-    s.set_defaults(fn=cmd_lab_report)
-    s = sub.add_parser("figures", help="generate research-paper figures (PNG) from stored results")
-    s.add_argument("--lab-db", default=str(PROJECT_ROOT / "data" / "real_lab.sqlite3"))
-    s.add_argument("--out", default=str(PROJECT_ROOT / "figures"))
-    s.set_defaults(fn=cmd_figures)
     sub.add_parser("evaluate-scenarios").set_defaults(fn=cmd_eval_scenarios)
     sub.add_parser("evaluate-baselines").set_defaults(fn=cmd_eval_baselines)
     args = p.parse_args(argv)

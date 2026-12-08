@@ -1,0 +1,18 @@
+{
+  "scenarios": 17,
+  "scenarios_passed": 17,
+  "check_tp": 5,
+  "check_fp": 0,
+  "check_fn": 0,
+  "check_tn": 343,
+  "check_precision": 1.0,
+  "check_recall": 1.0,
+  "undetermined_correct": "2/2",
+  "drift_tp": 10,
+  "drift_fp": 0,
+  "drift_fn": 0,
+  "risk_direction_correct": "10/10",
+  "assessments_timed": 24,
+  "mean_assessment_ms": 134.8,
+  "max_assessment_ms": 159.8
+}

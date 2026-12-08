@@ -16,12 +16,11 @@ import os
 import re
 import subprocess
 from dataclasses import dataclass, field
-from pathlib import Path
 from typing import Any, Callable
 
 from core.timeutil import utc_now_iso
 
-COLLECTOR_VERSION = "rdf-collector-1.0"
+COLLECTOR_VERSION = "rdf-collector-2.0"
 
 SAFE_ENV = {"LC_ALL": "C", "LANG": "C", "PATH": "/usr/sbin:/usr/bin:/sbin:/bin"}
 
@@ -113,6 +112,75 @@ class Context:
 
     def run(self, args: list[str]) -> CommandResult:
         return self.runner(args, self.timeout)
+
+
+def stat_path(ctx: Context, p: str) -> dict[str, Any]:
+    """Metadata of one path (never its content). Missing -> {"exists": False}.
+
+    Owner/group names: resolved through pwd/grp on a live host; in a fixture tree
+    only id 0 is known to be root (other ids stay as numbers).
+    """
+    import grp
+    import pwd
+    import stat as st
+
+    try:
+        s = os.stat(ctx.path(p))
+    except FileNotFoundError:
+        return {"exists": False}
+    except OSError as exc:
+        return {"exists": None, "error": exc.strerror}
+    live = ctx.root in ("", "/")
+
+    def _uname(uid: int) -> str | None:
+        if uid == 0:
+            return "root"
+        if not live:
+            return None
+        try:
+            return pwd.getpwuid(uid).pw_name
+        except KeyError:
+            return None
+
+    def _gname(gid: int) -> str | None:
+        if gid == 0:
+            return "root"
+        if not live:
+            return None
+        try:
+            return grp.getgrgid(gid).gr_name
+        except KeyError:
+            return None
+
+    return {"exists": True, "mode_octal": format(st.S_IMODE(s.st_mode), "04o"), "uid": s.st_uid, "gid": s.st_gid,
+            "owner": _uname(s.st_uid), "group": _gname(s.st_gid), "is_dir": st.S_ISDIR(s.st_mode)}
+
+
+def read_value(ctx: Context, p: str) -> str | None:
+    """First line of a small pseudo-file such as /proc/sys/... (None if unreadable)."""
+    text, err = ctx.read_text(p)
+    if err or text is None:
+        return None
+    return text.strip().splitlines()[0].strip() if text.strip() else ""
+
+
+def dpkg_installed(ctx: Context, package: str) -> bool | None:
+    """True/False from dpkg-query; None when dpkg is unavailable."""
+    res = ctx.run(["dpkg-query", "-W", "-f=${Status}", package])
+    if res.error is not None or res.returncode is None:
+        return None
+    return res.returncode == 0 and "install ok installed" in res.stdout
+
+
+def systemd_state(ctx: Context, unit: str) -> tuple[bool | None, bool | None]:
+    """(enabled, active) for a unit; None when systemctl cannot answer."""
+    en = ctx.run(["systemctl", "is-enabled", unit])
+    ac = ctx.run(["systemctl", "is-active", unit])
+    enabled = None if en.error or en.returncode is None or "Failed to connect" in en.stderr or "not been booted" in en.stderr \
+        else en.stdout.strip() in ("enabled", "enabled-runtime", "static", "alias")
+    active = None if ac.error or ac.returncode is None or "Failed to connect" in ac.stderr or "not been booted" in ac.stderr \
+        else ac.stdout.strip() == "active"
+    return enabled, active
 
 
 def make_check(check_id: str, title: str, collector_status: str, evidence: dict[str, Any],

@@ -1,10 +1,7 @@
-data/*
-!data/showcase.sqlite3
-!data/real_lab.sqlite3
-!data/real_lab_experiment.log
-!data/demo_synthetic.sqlite3
-.venv/
-__pycache__/
 *.pyc
 .pytest_cache/
+.venv/
+__pycache__/
 bin/
+data/
+lab_data/
