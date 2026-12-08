@@ -1,0 +1,87 @@
+{
+ "asset_id": "lab-11",
+ "seed": 2026,
+ "start": "2026-12-08T07:50:00Z",
+ "end": "2026-12-08T09:50:00Z",
+ "episodes": [
+  {
+   "episode_id": "lab-11-E001",
+   "injection_id": "sudo_nopasswd",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T07:56:00Z",
+   "revert_at": "2026-12-08T08:05:03Z"
+  },
+  {
+   "episode_id": "lab-11-E002",
+   "injection_id": "auto_updates_off",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T08:07:57Z",
+   "revert_at": "2026-12-08T08:16:56Z"
+  },
+  {
+   "episode_id": "lab-11-E003",
+   "injection_id": "ufw_disabled",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T08:18:06Z",
+   "revert_at": "2026-12-08T08:26:00Z"
+  },
+  {
+   "episode_id": "lab-11-E004",
+   "injection_id": "ssh_root_login",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T08:28:10Z",
+   "revert_at": "2026-12-08T08:36:59Z"
+  },
+  {
+   "episode_id": "lab-11-E005",
+   "injection_id": "var_tmp_no_sticky",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T08:39:37Z",
+   "revert_at": "2026-12-08T08:49:21Z"
+  },
+  {
+   "episode_id": "lab-11-E006",
+   "injection_id": "tmp_exec_allowed",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T08:50:35Z",
+   "revert_at": "2026-12-08T08:58:06Z"
+  },
+  {
+   "episode_id": "lab-11-E007",
+   "injection_id": "lockout_too_lenient",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T09:00:40Z",
+   "revert_at": "2026-12-08T09:05:50Z"
+  },
+  {
+   "episode_id": "lab-11-E008",
+   "injection_id": "weak_password_length",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T09:08:22Z",
+   "revert_at": "2026-12-08T09:14:59Z"
+  },
+  {
+   "episode_id": "lab-11-E009",
+   "injection_id": "benign_ufw_rule",
+   "kind": "BENIGN",
+   "apply_at": "2026-12-08T09:17:51Z",
+   "revert_at": "2026-12-08T09:22:22Z"
+  },
+  {
+   "episode_id": "lab-11-E010",
+   "injection_id": "uid0_backdoor",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T09:23:57Z",
+   "revert_at": "2026-12-08T09:32:05Z"
+  },
+  {
+   "episode_id": "lab-11-E011",
+   "injection_id": "auditd_disabled",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T09:34:32Z",
+   "revert_at": "2026-12-08T09:43:04Z"
+  }
+ ],
+ "generator": "lab/campaign.py make_plan v1",
+ "excluded": {}
+}

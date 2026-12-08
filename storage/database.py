@@ -19,10 +19,11 @@ from core.config import CRITICALITY_LEVELS
 from core.timeutil import utc_now_iso
 
 SCHEMA_PATH = Path(__file__).with_name("schema.sql")
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 # version -> list of SQL statements upgrading from version-1.
-MIGRATIONS: dict[int, list[str]] = {}
+# v2 only adds new tables (created by schema.sql with IF NOT EXISTS), so no ALTERs are needed.
+MIGRATIONS: dict[int, list[str]] = {2: []}
 
 
 class DatabaseError(RuntimeError):
@@ -312,3 +313,41 @@ class Database:
                 self._insert("risk_explanations", {**ex, "score_id": row["score_id"], "drift_event_id": event_id,
                                                    "kind": "DRIFT", "created_at": row["detected_at"]})
             return event_id
+
+    # ------------------------------------------------------- threat intel (v2)
+    def replace_feed(self, feed: str, table: str, rows: list[dict[str, Any]], meta: dict[str, Any]) -> int:
+        """Atomically replace one feed's rows and record where they came from."""
+        if table not in ("kev_entries", "epss_scores", "nvd_cvss"):
+            raise ValueError(f"unknown feed table {table}")
+        with self.transaction() as conn:
+            if table != "nvd_cvss":   # NVD files are partial (per year / per query): merge instead
+                conn.execute(f"DELETE FROM {table}")
+            if rows:
+                cols = list(rows[0])
+                conn.executemany(
+                    f"INSERT OR REPLACE INTO {table} ({', '.join(cols)}) VALUES ({', '.join('?' for _ in cols)})",
+                    [tuple(r[c] for c in cols) for r in rows])
+            cur = conn.execute(
+                "INSERT INTO threat_intel_feeds (feed, feed_version, source_file, file_sha256, record_count, imported_at) "
+                "VALUES (?, ?, ?, ?, ?, ?)",
+                (feed, meta.get("feed_version"), meta["source_file"], meta["file_sha256"], len(rows), utc_now_iso()))
+            return int(cur.lastrowid)
+
+    def latest_feed(self, feed: str) -> dict[str, Any] | None:
+        rows = self.query("SELECT * FROM threat_intel_feeds WHERE feed=? ORDER BY feed_import_id DESC LIMIT 1", (feed,))
+        return rows[0] if rows else None
+
+    def intel_for_cves(self, cves: list[str]) -> dict[str, dict[str, Any]]:
+        """{cve: {kev, epss, percentile, nvd_score}} for the given CVE ids (chunked IN queries)."""
+        out: dict[str, dict[str, Any]] = {}
+        ids = sorted({c.upper() for c in cves})
+        for i in range(0, len(ids), 500):
+            chunk = ids[i:i + 500]
+            marks = ",".join("?" for _ in chunk)
+            for r in self.query(f"SELECT cve_id, date_added, known_ransomware FROM kev_entries WHERE cve_id IN ({marks})", chunk):
+                out.setdefault(r["cve_id"], {})["kev"] = {"date_added": r["date_added"], "ransomware": r["known_ransomware"]}
+            for r in self.query(f"SELECT cve_id, epss, percentile FROM epss_scores WHERE cve_id IN ({marks})", chunk):
+                out.setdefault(r["cve_id"], {}).update(epss=r["epss"], percentile=r["percentile"])
+            for r in self.query(f"SELECT cve_id, base_score FROM nvd_cvss WHERE cve_id IN ({marks})", chunk):
+                out.setdefault(r["cve_id"], {})["nvd_score"] = r["base_score"]
+        return out

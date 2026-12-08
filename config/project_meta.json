@@ -1,7 +1,12 @@
 {
-  "_comment": "Shown in the web console header and footer.",
+  "_comment": "Shown in the console masthead and footer. Fill in your details before publishing.",
   "title": "Continuous Compliance Monitoring and Risk Drift Detection Framework for Proactive Cybersecurity Governance",
   "short_name": "RDF",
   "console_name": "Risk Drift Monitor",
-  "phase": "Compliance · Configuration Drift · Risk Drift"
+  "author": "Jainee",
+  "enrolment": "Enrolment No.",
+  "program": "M.Tech CSE (Cyber Security)",
+  "institute": "PIET, Parul University",
+  "guides": "Guide: (add guide name)",
+  "phase": "M.Tech Dissertation · Implementation & Evaluation"
 }

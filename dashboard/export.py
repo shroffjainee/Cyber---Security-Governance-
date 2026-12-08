@@ -15,6 +15,7 @@ from typing import Any
 
 from core.catalog import CHECKS
 from core.config import CONFIG_DIR, PROJECT_ROOT, load_risk_model
+from core.frameworks import all_frameworks, load_mappings
 from core.timeutil import utc_now_iso
 from risk.prioritization import kendall_tau, prioritization_table
 from storage.database import Database
@@ -31,7 +32,8 @@ def _load_meta() -> dict[str, Any]:
     p = CONFIG_DIR / "project_meta.json"
     meta = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
     meta.pop("_comment", None)
-    return meta
+    # unfilled template values are left out rather than shown as placeholders
+    return {k: v for k, v in meta.items() if not (isinstance(v, str) and ("(add " in v or v.strip() in ("Enrolment No.", "")))}
 
 
 def _evaluation() -> dict[str, Any] | None:
@@ -87,12 +89,13 @@ def export(db: Database) -> dict[str, Any]:
         scans = []
         for s in db.query("SELECT * FROM vulnerability_scans WHERE asset_id=? ORDER BY scan_id", (aid,)):
             f = db.findings_for_scan(s["scan_id"])
+            intel = db.intel_for_cves([c for x in f for c in (x["cves"] or [])]) if _has_intel(db) else {}
             scans.append({k: s[k] for k in ("scan_id", "source_file", "report_format", "source_report_id", "scan_started_at",
                                             "scan_ended_at", "imported_at", "finding_count", "duplicate_count",
                                             "skipped_count", "data_origin")}
                          | {"findings": [{k: x[k] for k in ("finding_id", "name", "host", "port", "cvss_score",
                                                             "severity_label", "qod", "cves", "nvt_oid", "status")}
-                                         | {"solution": _clip(x["solution"], 300)} for x in f]})
+                                         | {"solution": _clip(x["solution"], 300)} | _intel(intel, x["cves"]) for x in f]})
         scores = []
         for sid in [r["score_id"] for r in db.query("SELECT score_id FROM risk_scores WHERE asset_id=? ORDER BY score_id", (aid,))]:
             s = db.get_score(sid)
@@ -110,10 +113,15 @@ def export(db: Database) -> dict[str, Any]:
                                               "prev": rd["previous_score"],
                                               "cd": json.loads(rd["component_deltas"]) if rd["component_deltas"] else None},
                 "expl": [{k: _clip(v, 400) for k, v in e.items()} for e in expl]})
+        fw = None
+        if checks:
+            full = all_frameworks({c["id"]: c["status"] for c in checks})
+            fw = {k: {kk: v[kk] for kk in ("framework", "controls_total", "passed", "failed", "undetermined", "percent")}
+                  | {"failing": [ctl for ctl, x in v["controls"].items() if x["state"] == "FAIL"]} for k, v in full.items()}
         assets_out.append({
             "id": aid, "host": a["hostname"], "ip": a["ip_address"], "crit": a["criticality"], "origin": a["data_origin"],
             "desc": a["description"], "crit_hist": [[h["changed_at"], h["criticality"]] for h in db.criticality_history(aid)],
-            "runs": runs, "checks": checks, "check_hist": history, "drift": drift, "scans": scans, "scores": scores})
+            "runs": runs, "checks": checks, "fw": fw, "check_hist": history, "drift": drift, "scans": scans, "scores": scores})
     prio = prioritization_table(db)
     tau = None
     if len(prio) >= 2:
@@ -127,11 +135,32 @@ def export(db: Database) -> dict[str, Any]:
                   "sig": model.get("risk_drift", {}).get("significant_delta", 5.0),
                   "check_weights": model["compliance"]["check_weights"]},
         "catalog": [{"id": k, "title": v["title"], "severity": v["severity"], "purpose": v["purpose"],
-                     "expected": v["expected"], "sources": v["evidence_sources"]} for k, v in CHECKS.items()],
+                     "expected": v["expected"], "sources": v["evidence_sources"], "map": _mapping(k)} for k, v in CHECKS.items()],
         "assets": assets_out,
         "prio": prio, "tau": tau,
         "evaluation": _evaluation(),
     }
+
+
+def _mapping(cid: str) -> dict[str, list[str]] | None:
+    row = load_mappings()["checks"].get(cid)
+    if not row:
+        return None
+    return {"cis": [c["id"] for c in row["cis"]], "nist": sorted({n.split("(")[0] for n in row["nist_800_53"] + row["nist_author_mapped"]}),
+            "iso": row["iso_27001_2022"]}
+
+
+def _has_intel(db: Database) -> bool:
+    try:
+        return bool(db.query("SELECT 1 FROM threat_intel_feeds LIMIT 1"))
+    except Exception:  # noqa: BLE001 - older databases have no intel tables
+        return False
+
+
+def _intel(intel: dict[str, dict[str, Any]], cves: list[str] | None) -> dict[str, Any]:
+    rows = [intel.get(c.upper(), {}) for c in (cves or [])]
+    epss = [r["epss"] for r in rows if "epss" in r]
+    return {"kev": any("kev" in r for r in rows), "epss": max(epss) if epss else None}
 
 
 TEMPLATE = Path(__file__).with_name("console_template.html")

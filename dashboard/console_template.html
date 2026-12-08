@@ -270,13 +270,13 @@ function renderMast(){
  const b=bandOf(meanRisk),gc=BD[b]||"var(--mute)";
  const fails=A.flatMap(a=>a.checks).filter(c=>c.status=="NON_COMPLIANT").length, tot=A.flatMap(a=>a.checks).length;
  const sig=A.reduce((n,a)=>n+a.scores.filter(s=>s.drift&&s.drift.sig).length,0);
- $("#hero").innerHTML=`<div><div class="cap">${esc(M.phase||"Continuous compliance monitoring")}</div><h1>${t}</h1>
-  ${M.author?`<div class="by"><b>${esc(M.author)}</b></div>`:""}</div>
+ $("#hero").innerHTML=`<div><div class="cap">${esc(M.phase||"M.Tech Dissertation")}</div><h1>${t}</h1>
+  <div class="by"><b>${esc(M.author)}</b>${M.enrolment?` · ${esc(M.enrolment)}`:""} · ${esc(M.program)}${M.institute?`, ${esc(M.institute)}`:""}${M.guides?`<br>${esc(M.guides)}`:""}</div></div>
   <div class="dial"><div class="cap" style="display:flex;justify-content:space-between;gap:10px"><span>Portfolio risk posture</span><span>${esc(D.model.version)}</span></div>${dial(meanRisk,gc,b)}
   <div class="row"><span>Assets monitored</span><b>${A.length}</b></div><div class="row"><span>Controls failing now</span><b style="color:${fails?"var(--bad)":"var(--ok)"}">${fails} / ${tot}</b></div>
   <div class="row"><span>Significant risk shifts recorded</span><b style="color:var(--amber)">${sig}</b></div></div>`;
  $("#rec").innerHTML=recorder();
- const st=[["01","Collect","8 read-only Ubuntu checks","var(--c1)"],["02","Evaluate","OPA · Rego · 4 verdicts","var(--c5)"],["03","Detect drift","Snapshot diff in SQLite","var(--c2)"],["04","Import vulns","Greenbone XML / CSV","var(--c7)"],["05","Score risk",`R = ${W.V}V + ${W.C}C + ${W.D}D + ${W.A}A`,"var(--c4)"]];
+ const st=[["01","Collect",`${D.catalog.length} read-only Ubuntu checks`,"var(--c1)"],["02","Evaluate","OPA · Rego · 4 verdicts","var(--c5)"],["03","Detect drift","Snapshot diff in SQLite","var(--c2)"],["04","Import vulns","Greenbone XML / CSV","var(--c7)"],["05","Score risk",`R = ${W.V}V + ${W.C}C + ${W.D}D + ${W.A}A`,"var(--c4)"]];
  $("#chain").innerHTML=st.map(s=>`<div class="mod" style="--mc:${s[3]}"><i></i><div class="n">STAGE ${s[0]}</div><b>${s[1]}</b><span>${esc(s[2])}</span></div>`).join("");
 }
 function dial(v,c,b){
@@ -324,7 +324,7 @@ function sOverview(){
   [`${cnt("COMPLIANT")}/${lc.length}`,"Controls passing",`${cnt("NON_COMPLIANT")} failing · ${cnt("UNKNOWN")+cnt("ERROR")} undetermined`,"var(--ok)",lc.length?cnt("COMPLIANT")/lc.length:null],
   [String(unresolved),"Open high-priority drift",`${A.reduce((n,a)=>n+a.drift.filter(e=>e.category!="BASELINE").length,0)} drift events on record`,"var(--amber)",null],
   [String(fnd.length),"Open vulnerability findings",`highest CVSS ${maxc.toFixed(1)}`,"var(--c1)",null]]);
- h+=`<div class="grid g32 mt">${pnl("Control rings · 8 checks per asset","cmp",rings(),"tap a ring for evidence")}${pnl("Risk ranking","pri",rankRows(),`model ${esc(D.model.version)}`)}</div>`;
+ h+=`<div class="grid g32 mt">${pnl(`Control rings · ${D.catalog.length} checks per asset`,"cmp",rings(),"tap a ring for evidence")}${pnl("Risk ranking","pri",rankRows(),`model ${esc(D.model.version)}`)}</div>`;
  h+=`<div class="callout mt">${ic("info",18)}<div><b>Reading the numbers.</b> ${synthetic?"Assets marked SYNTHETIC are constructed demonstration data, not a real host assessment or Greenbone scan. ":""}R is a transparent prototype <i>priority</i> score (R = ${W.V}·V + ${W.C}·C + ${W.D}·D + ${W.A}·A), not a probability of compromise. Missing or stale evidence widens the bounds and never counts as zero risk.</div></div>`;
  return h;
 }
@@ -350,15 +350,19 @@ function rankRows(){
 
 /* ------------------------------------------------ 2 compliance */
 function sCompliance(){
- let h=head("Stage 02 · Policy evaluation","Eight controls, judged by OPA / Rego","Collectors only gather read-only evidence; the Rego policy decides Pass, Fail, Unknown or Error. Missing or failed evidence is never treated as compliant.",true);
+ let h=head("Stage 02 · Policy evaluation",`${D.catalog.length} controls, judged by OPA / Rego`,"Collectors only gather read-only evidence; the Rego policy decides Pass, Fail, Unknown or Error. Missing or failed evidence is never treated as compliant.",true);
  h+=pnl("Compliance ledger · latest successful assessment","cmp",`<div class="tw" style="max-height:none"><table><thead><tr><th>Asset</th>${D.catalog.map(c=>`<th style="text-align:center" data-tip="<b>${c.id}</b><br>${esc(c.title)}">${c.id}</th>`).join("")}</tr></thead><tbody>
  ${A.map(a=>{const m=Object.fromEntries(a.checks.map(c=>[c.id,c]));return `<tr><td><button type="button" class="chip ${a.id==cur?"on":""}" data-asset="${esc(a.id)}">${esc(a.id)}</button></td>${D.catalog.map(c=>{const r=m[c.id];
   return `<td style="text-align:center">${r?`<span class="stamp" style="--sc:${ST[r.status]};min-width:62px;justify-content:center" data-tip="<b>${c.id}</b> · ${esc(c.title)}<br>${esc(r.reason)}">${SL[r.status]}</span>`:`<span class="note">–</span>`}</td>`}).join("")}</tr>`}).join("")}</tbody></table></div>`);
  const a=byId[cur];
  if(!a||!a.checks.length)return h+`<div class="mt">${empty("No successful assessment stored for this asset.")}</div>`;
+ if(a.fw){h+=`<div class="grid g3 mt">${Object.values(a.fw).map(f=>{const pc=f.percent,c=pc==null?"var(--mute2)":pc>=90?"var(--ok)":pc>=70?"var(--warn)":"var(--bad)";
+  return pnl(esc(f.framework),"cmp",`<div style="display:flex;align-items:baseline;gap:10px"><span class="mono" style="font-size:34px;font-weight:700;color:${c}">${pc==null?"–":pc.toFixed(0)+"%"}</span><span class="note">${f.passed} pass · ${f.failed} fail · ${f.undetermined} undetermined of ${f.controls_total} mapped controls</span></div>${meter((pc||0)/100,c)}
+  ${f.failing.length?`<p class="note" style="margin-top:10px">Failing: <span class="mono" style="color:var(--bad)">${esc(f.failing.join(", "))}</span></p>`:`<p class="note" style="margin-top:10px">No failing mapped controls.</p>`}`)}).join("")}</div>
+  <p class="note">A framework control passes only if every check mapped to it passes; undetermined controls are excluded from the percentage and shown separately. Mapping source: ComplianceAsCode (CIS, NIST); ISO 27001 Annex A mapped by the author.</p>`}
  h+=`<div class="grid g2 mt">${a.checks.map(c=>`<article class="ck"><div class="top"><div><div class="id">${c.id} · collector ${esc(c.collector||"–")}</div><h4>${esc(c.title)}</h4></div>${stamp(SL[c.status],ST[c.status],true)}</div>
   <div class="kv"><b>Expected</b><span>${esc(c.expected)}</span><b>Actual</b><span class="mono" style="font-size:12px">${esc(JSON.stringify(c.actual))}</span><b>Verdict</b><span>${esc(c.reason)}</span>
-  ${c.remediation?`<b>Remedy</b><span style="color:var(--amber)">${esc(c.remediation)}</span>`:""}<b>Sources</b><span class="note">${esc((c.sources||[]).join(" · ")||"none")}</span></div>
+  ${c.remediation?`<b>Remedy</b><span style="color:var(--amber)">${esc(c.remediation)}</span>`:""}<b>Sources</b><span class="note">${esc((c.sources||[]).join(" · ")||"none")}</span>${(()=>{const m=(D.catalog.find(x=>x.id==c.id)||{}).map;return m?`<b>Maps to</b><span class="note mono" style="font-size:11.5px">${m.cis.length?"CIS "+esc(m.cis.join(", ")):"beyond CIS"}${m.nist.length?" · NIST "+esc(m.nist.join(", ")):""}${m.iso.length?" · ISO A."+esc(m.iso.join(", A.")):""}</span>`:""})()}</div>
   ${c.limitations.length?`<div class="note" style="margin-top:9px;color:var(--warn)">Limitation: ${esc(c.limitations.join(" "))}</div>`:""}${c.errors.length?`<div class="note" style="margin-top:6px;color:var(--bad)">Collector: ${esc(c.errors.join("; "))}</div>`:""}
   <details><summary>Normalized evidence · check_results:${c.rid}</summary><pre>${esc(JSON.stringify(c.evidence,null,2))}</pre></details></article>`).join("")}</div>`;
  return h;
@@ -412,7 +416,7 @@ function sVuln(){
  h+=`<div class="mt">${pnl("Findings","vul",`<div class="tw"><table><thead><tr><th>CVSS</th><th>Finding</th><th>Port</th><th>CVEs</th><th>QoD</th><th>Status</th><th>Solution</th></tr></thead><tbody>
  ${f.slice().sort((x,y)=>(y.cvss_score??-1)-(x.cvss_score??-1)).map(x=>{const c=x.cvss_score==null?"var(--mute2)":x.cvss_score>=9?"var(--bad)":x.cvss_score>=7?"var(--hi)":x.cvss_score>=4?"var(--warn)":"var(--ok)";
  return `<tr><td>${stamp(x.cvss_score==null?"n/a":x.cvss_score.toFixed(1),c)}</td><td style="min-width:220px"><b style="font-weight:600">${esc(x.name)}</b><div class="mono note" style="font-size:11px">${esc(x.nvt_oid||"")} · vulnerability_findings:${x.finding_id}</div></td>
- <td class="mono">${esc(x.port||"–")}</td><td>${(x.cves||[]).map(v=>`<span class="mono" style="color:var(--blue);font-size:12px;display:block">${esc(v)}</span>`).join("")||'<span class="note">none listed</span>'}</td><td class="mono">${x.qod??"–"}</td><td class="mono">${esc(x.status)}</td><td class="note" style="min-width:200px">${esc(x.solution||"")}</td></tr>`}).join("")}</tbody></table></div>`)}</div>`;
+ <td class="mono">${esc(x.port||"–")}</td><td>${(x.cves||[]).map(v=>`<span class="mono" style="color:var(--blue);font-size:12px;display:block">${esc(v)}</span>`).join("")||'<span class="note">none listed</span>'}${x.kev?`<span class="stamp" style="--sc:var(--bad);margin-top:4px" data-tip="Listed in the CISA Known Exploited Vulnerabilities catalogue: exploited in the wild">KEV</span>`:""}${x.epss!=null?`<span class="mono note" style="display:block;font-size:11px" data-tip="FIRST EPSS: probability of exploitation in the next 30 days">EPSS ${(x.epss*100).toFixed(1)}%</span>`:""}</td><td class="mono">${x.qod??"–"}</td><td class="mono">${esc(x.status)}</td><td class="note" style="min-width:200px">${esc(x.solution||"")}</td></tr>`}).join("")}</tbody></table></div>`)}</div>`;
  return h;
 }
 function cvssHist(cv){
@@ -430,7 +434,7 @@ function sPrio(){
  let h=head("Stage 05 · Risk scoring",`R = ${W.V}·V + ${W.C}·C + ${W.D}·D + ${W.A}·A`,"Every component is normalized to 0–100. Bars show the points each component contributes; whiskers show the range when data is missing or stale. A prototype priority indicator, not a probability of compromise.");
  const r=A.filter(a=>last(a)).sort((a,b)=>(last(b).score??-1)-(last(a).score??-1));
  if(!r.length)return h+empty("No risk scores yet.");
- h+=ro(["V","C","D","A"].map(k=>[W[k].toFixed(2),`${CN[k]} weight`,{V:"latest Greenbone scan, CVSS-based",C:"8 weighted check verdicts",D:`unresolved drift · |ΔR| ≥ ${D.model.sig} significant`,A:"Low 25 · Medium 50 · High 75 · Critical 100"}[k],CC[k],W[k]]));
+ h+=ro(["V","C","D","A"].map(k=>[W[k].toFixed(2),`${CN[k]} weight`,{V:"latest Greenbone scan, CVSS-based",C:`${D.catalog.length} weighted check verdicts`,D:`unresolved drift · |ΔR| ≥ ${D.model.sig} significant`,A:"Low 25 · Medium 50 · High 75 · Critical 100"}[k],CC[k],W[k]]));
  const Wd=1000,L=150,rh=42,H=r.length*rh+36,sc=(Wd-L-70)/100;
  let s=`<svg viewBox="0 0 ${Wd} ${H}" width="100%">`;
  [0,25,50,75,100].forEach(v=>{const x=L+v*sc;s+=`<line x1="${x}" x2="${x}" y1="2" y2="${H-24}" style="stroke:var(--line);stroke-dasharray:${v?"3 4":"none"}"/><text x="${x}" y="${H-8}" text-anchor="middle" style="fill:var(--mute2);font:10px var(--mono)">${v}</text>`});

@@ -1,0 +1,18 @@
+scenario,passed,expected_direction,observed_direction,risk_scores,deltas,status_mismatches,drift_missing,drift_unexpected,failed_checks,mean_eval_ms
+all_compliant,True,BASELINE,BASELINE,[16.39],[None],{},[],[],[],131.4
+ssh_root_login_violation,True,INCREASED,INCREASED,"[16.39, 26.03]","[None, 9.64]",{},[],[],[],130.7
+ssh_password_auth_violation,True,INCREASED,INCREASED,"[16.39, 22.86]","[None, 6.47]",{},[],[],[],142.3
+firewall_disabled,True,INCREASED,INCREASED,"[16.39, 26.03]","[None, 9.64]",{},[],[],[],127.7
+file_permission_violation,True,INCREASED,INCREASED,"[16.39, 25.86]","[None, 9.47]",{},[],[],[],134.1
+prohibited_service,True,INCREASED,INCREASED,"[16.39, 22.37]","[None, 5.98]",{},[],[],[],128.5
+remediation,True,DECREASED,DECREASED,"[16.39, 26.03, 16.39]","[None, 9.64, -9.64]",{},[],[],[],133.4
+new_vulnerability,True,INCREASED,INCREASED,"[16.39, 40.39]","[None, 24.0]",{},[],[],[],138.4
+missing_cvss,True,,BASELINE,[33.78],[None],{},[],[],[],134.9
+criticality_change,True,INCREASED,INCREASED,"[13.89, 18.89]","[None, 5.0]",{},[],[],[],131.9
+no_meaningful_change,True,UNCHANGED,UNCHANGED,"[16.39, 16.39]","[None, 0.0]",{},[],[],[],140.4
+missing_evidence_and_collector_failure,True,,INCREASED,"[16.39, 21.86]","[None, 5.47]",{},[],[],[],135.3
+stale_vulnerability_scan,True,,BASELINE,[40.39],[None],{},[],[],[],126.0
+no_vulnerability_data,True,,BASELINE,[13.64],[None],{},[],[],[],135.5
+malformed_report,True,,,[],[],{},[],[],[],
+database_errors,True,,,[],[],{},[],[],[],
+policy_engine_failure,True,,,[],[],{},[],[],[],159.8

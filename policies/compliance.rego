@@ -21,9 +21,11 @@ package compliance
 
 import rego.v1
 
-policy_version := "rdf-policy-1.0"
+policy_version := "rdf-policy-2.0"
 
-check_ids := ["SSH-001", "SSH-002", "FW-001", "SVC-001", "FILE-001", "PWD-001", "LOCK-001", "UPD-001"]
+core_check_ids := ["SSH-001", "SSH-002", "FW-001", "SVC-001", "FILE-001", "PWD-001", "LOCK-001", "UPD-001"]
+
+check_ids := array.concat(core_check_ids, sort([id | some id, _ in hspec]))
 
 default_params := {
 	"ssh_allowed_permit_root_login": ["no"],
@@ -518,7 +520,7 @@ upd_001 := wrap(
 } else := wrap("UPD-001", null, upd_expected)
 
 # ---------------------------------------------------------------- output
-results := {
+core_results := {
 	"SSH-001": ssh_001,
 	"SSH-002": ssh_002,
 	"FW-001": fw_001,
@@ -528,6 +530,8 @@ results := {
 	"LOCK-001": lock_001,
 	"UPD-001": upd_001,
 }
+
+results := object.union(core_results, hardening_results)
 
 summary := {s: n |
 	some s in ["COMPLIANT", "NON_COMPLIANT", "UNKNOWN", "ERROR"]

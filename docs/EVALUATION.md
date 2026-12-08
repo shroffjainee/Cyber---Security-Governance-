@@ -6,7 +6,7 @@ Expected statuses, drift events and risk direction are declared before execution
 
 | # | Scenario | Expected |
 |---|---|---|
-| 1 | all checks compliant | 8 × COMPLIANT, BASELINE only |
+| 1 | all checks compliant | 25 × COMPLIANT, BASELINE only |
 | 2 | SSH root login violation | SSH-001 NON_COMPLIANT, NEW_NON_COMPLIANCE, risk ↑ |
 | 3 | SSH password auth violation | SSH-002 NON_COMPLIANT, risk ↑ |
 | 4 | firewall disabled | FW-001 NON_COMPLIANT, risk ↑ |
@@ -24,124 +24,62 @@ Expected statuses, drift events and risk direction are declared before execution
 | 16 | database errors | duplicate refused, invalid row rolls back |
 | 17 | OPA unavailable | run FAILED, no results, ASSESSMENT_FAILED |
 
-Results measured in the build environment (`evaluation/results/metrics.json`): 17/17 scenarios passed;
-check-level TP 5, FP 0, FN 0, TN 105; drift TP 10, FP 0, FN 0; risk direction 10/10; mean
+Latest run (`evaluation/results/metrics.json`, 25 checks): 17/17 scenarios passed;
+check-level TP 5, FP 0, FN 0, TN 343; drift TP 10, FP 0, FN 0; risk direction 10/10; mean
 store-and-evaluate time ≈ 0.14 s per assessment (dominated by the `opa eval` subprocess).
 **Interpretation:** these numbers show the implementation behaves as designed on scenarios written by
 the author. They are not field detection accuracy and must not be presented as such.
 
-## B0. Measured lab results (REAL evidence — `lab/drift_experiment.sh` + `cli.py lab-report`)
+## B. Lab evaluation against a ground-truth log (main result)
 
-Host: `lab-ubuntu-container` — Ubuntu 24.04 container with OpenSSH, UFW, libpam-pwquality, pam_faillock,
-unattended-upgrades and vsftpd installed; assessed as root; systemd not PID 1 (SVC-001 reads running
-services from `/proc`, enabled units from unit files). 3 trials × 12 assessments = 36 real runs.
-Full run-by-run table: `evaluation/results/lab_experiment.md` (CSV + JSON alongside).
+This replaces manual one-off testing with an automated, reproducible campaign (see `lab/README.md`).
 
-**Table B1 (measured) — Detection per control**
+* **Environment:** 3 Ubuntu 24.04 VMs (Critical / High / Medium) hardened to 25/25 compliant; collector every
+  15 minutes; daily Greenbone scans; real CISA KEV + FIRST EPSS feeds.
+* **Faults:** `lab/campaign.py` applies 23 reversible misconfiguration types (one per control, except AppArmor
+  and pending updates, which are observed naturally) on a seeded random schedule: hold 1–4 h, gap 0.5–2 h,
+  about 20 % overlapping faults and 15 % benign changes. Every action is logged with its time.
+* **Ground truth:** the log written when each change was made, independent of the framework's database.
+* **Commands:** `cli.py ingest --data-dir lab_data` then `cli.py evaluate-lab --truth-dir lab_data/truth`.
 
-| Check | Injected change | Trials | TP | FN | FP | UNKNOWN |
-|---|---|---|---|---|---|---|
-| SSH-001 | PermitRootLogin yes (sshd_config.d drop-in) | 3 | 3 | 0 | 0 | 0 |
-| FW-001 | `ufw disable` | 3 | 3 | 0 | 0 | 0 |
-| SVC-001 | vsftpd started and enabled | 3 | 3 | 0 | 0 | 0 |
-| FILE-001 | chmod 0644 /etc/shadow | 3 | 3 | 0 | 0 | 0 |
-| SSH-002 | PasswordAuthentication yes | 3 | 3 | 0 | 0 | 0 |
-| PWD-001 | pwquality minlen = 8 | 3 | 3 | 0 | 0 | 0 |
-| LOCK-001 | pam_faillock lines removed | 3 | 3 | 0 | 0 | 0 |
-| UPD-001 | APT::Periodic::Unattended-Upgrade "0" | 3 | 3 | 0 | 0 | 0 |
+Metrics produced (`evaluation/results/lab/real_eval.md`):
 
-Precision 1.0, recall 1.0 on this experiment (24 injected changes).
+| Metric | Definition |
+|---|---|
+| Episode recall | detected fault episodes / observable fault episodes (≥ 1 assessment inside the fault window) |
+| Precision | NON_COMPLIANT results during a matching fault / all NON_COMPLIANT results |
+| Detection latency | first NON_COMPLIANT assessment − injection time (median, p95) |
+| Recovery latency | first COMPLIANT assessment after the revert − revert time |
+| Benign-change specificity | benign changes that produced no false NON_COMPLIANT |
+| Undetermined rate | UNKNOWN + ERROR results / all results |
+| Risk response | detected faults where R rose compared with the last score before the fault |
+| Collector cost | collector run time per assessment (median, p95) |
 
-**Table B2 (measured) — Drift detection**: 36 assessments, 24 known changes → 24 detected, 0 missed,
-0 false drift events; 6 no-change runs (R2, R12 of each trial) produced 0 drift events; all 24
-remediations were reported as CORRECTED. Alternating root / non-root collection of the same
-configuration produced 0 drift events.
+Expected detection latency is bounded by the collection interval (≤ 15 min plus the 5-minute campaign tick).
+Report per-check tables, including misses and false positives, and explain each miss from
+`real_eval_episodes.csv`.
 
-**Table B3 (measured) — Execution time** (n = 10 each, same container, SQLite on local disk)
-
-| Mode | Mean (s) | Std (s) | Max (s) |
-|---|---|---|---|
-| root, collect + OPA evaluate + store + drift + score (`cli.py assess`) | 0.58 | 0.04 | 0.65 |
-| non-root, same pipeline (fallback to config files) | 0.57 | 0.04 | 0.66 |
-| Greenbone XML import (2.4 KB synthetic report, `--no-score`) | 0.09 | 0.01 | 0.10 |
-
-**Table B4 (measured, trial 3) — Risk-score changes**
-
-| Event | R before | R after | ΔR | Band after |
-|---|---|---|---|---|
-| PermitRootLogin yes | 13.64 | 35.51 | +21.87 | Medium |
-| UFW disabled | 35.51 | 57.39 | +21.88 | High |
-| vsftpd running | 57.39 | 69.06 | +11.67 | High |
-| /etc/shadow 0644 | 69.06 | 75.66 | +6.60 | Critical |
-| SSH password auth | 75.66 | 82.26 | +6.60 | Critical |
-| minlen 8 | 82.26 | 85.92 | +3.66 | Critical |
-| faillock removed | 85.92 | 89.59 | +3.67 | Critical |
-| auto-updates off | 89.59 | 95.45 | +5.86 | Critical |
-| remediation | 95.45 | 13.64 | −81.81 | Low |
-
-Scores are PARTIAL (V unavailable: no Greenbone scan of the lab host; weights renormalised over C, D, A).
-The explanation page cites the matching `check_results` and `config_drift_events` records for every
-increase (see Fig. 11).
-
-**Threats to validity of B0:** single host, container rather than VM, changes chosen by the author,
-no vulnerability component. Repeat on a full VM with a real Greenbone scan for the final report.
-
-## B. Field evaluation on your lab VM (protocol — repeat on a full VM)
-Use only an isolated, disposable VM snapshot. Never weaken a production system.
-
-Procedure per case: take VM snapshot → apply the change (e.g. `PermitRootLogin yes` + reload) →
-`sudo -E python cli.py assess` → record results → revert snapshot (or remediate) → assess again.
-Repeat each case ≥ 3 times; record ground truth independently (e.g. `sshd -T`, `ufw status verbose`,
-`stat`, manual PAM review).
-
-**Table B1 — Detection** (TP: violation present & reported NON_COMPLIANT; FN: present but
-COMPLIANT/UNKNOWN; FP: absent but NON_COMPLIANT; record UNKNOWN separately)
-
-| Check | Injected change | Trials | TP | FN | FP | TN | UNKNOWN | Notes |
-|---|---|---|---|---|---|---|---|---|
-| SSH-001 | PermitRootLogin yes | | | | | | | |
-| SSH-002 | PasswordAuthentication yes in sshd_config.d | | | | | | | |
-| FW-001 | `ufw disable` | | | | | | | |
-| SVC-001 | install & enable vsftpd | | | | | | | |
-| FILE-001 | chmod 0644 /etc/shadow (snapshot!) | | | | | | | |
-| PWD-001 | minlen=8 | | | | | | | |
-| LOCK-001 | remove faillock lines (second root session open!) | | | | | | | |
-| UPD-001 | disable apt-daily-upgrade.timer | | | | | | | |
-
-Precision = TP/(TP+FP); recall = TP/(TP+FN); report UNKNOWN rate = UNKNOWN/trials. Also run every case
-without root to measure how many results degrade to UNKNOWN.
-
-**Table B2 — Drift detection**: for N consecutive assessments with K known changes, count detected,
-missed, and false drift events (e.g. after reboots/package updates with no config change).
-
-| Period | Assessments | Known changes | Detected | Missed | False events |
-|---|---|---|---|---|---|
-
-**Table B3 — Execution time** (`time sudo -E python cli.py assess ...`, n ≥ 10)
-
-| Mode | Mean (s) | Std (s) | Max (s) |
-|---|---|---|---|
-| root, collect+evaluate+store+score | | | |
-| non-root | | | |
-| Greenbone import (report size …) | | | |
-
-**Table B4 — Risk-score changes**: for each injected event record R before/after, ΔR, component
-deltas, and whether the explanation referenced the right evidence.
-
-| Event | R before | R after | ΔR | Largest component Δ | Explanation correct? |
-|---|---|---|---|---|---|
-
-## C. Baseline comparison
+## C. Baseline comparison and expert judgement
 `python cli.py evaluate-baselines` ranks a constructed synthetic portfolio by CVSS-only,
 compliance-only and the proposed score, reporting Kendall τ, top-2 overlap and weight sensitivity
 (`evaluation/results/baseline_comparison.md`). On the synthetic portfolio, measured τ was 0.533
 (proposed vs CVSS-only) and 0.267 (proposed vs compliance-only): the methods order assets differently.
 That alone does not show which ordering is better. To argue usefulness you need a ground truth, e.g.
-rankings by independent security practitioners over real lab assets, then compare each method's
-agreement with that ranking (τ or top-k precision) — record such data in a table like:
+rankings by independent security practitioners. This is implemented:
 
-| Asset | Expert rank (median) | CVSS-only rank | Compliance-only rank | Proposed rank |
-|---|---|---|---|---|
+1. `cli.py --db data/lab.sqlite3 expert-build` picks 10 real host states from the lab database spread over the
+   score range and writes a **blind** questionnaire (facts only, no framework score) plus a private key file.
+2. 3–5 practitioners rank the cards independently.
+3. `cli.py expert-analyze --answers answers.csv --key KEY_do_not_share.json` reports Kendall's W (agreement
+   between experts) and Spearman ρ / Kendall τ between the expert consensus and each method
+   (proposed, CVSS-only, compliance-only).
 
-Threats to validity: synthetic scenarios written by the author; single OS family; uncalibrated weights;
-Greenbone results depend on feed version and credentials; small asset counts make τ unstable.
+## D. Weight derivation (AHP)
+`docs/AHP_QUESTIONNAIRE.md` collects six pairwise comparisons per expert; `cli.py ahp --responses … --apply`
+computes each expert's weights and consistency ratio (accepted if CR ≤ 0.10), aggregates accepted experts by
+geometric mean and stores the group weights as the `ahp` weight set. Report the group weights next to the
+author's default weights and the ranking agreement (section C) for both.
+
+Threats to validity: injected rather than organic faults; three hosts and one OS family; the author designed
+both the checks and the injections (mitigated by the independent ground-truth log and the blind expert
+ranking); Greenbone results depend on feed version and credentials; small expert panels make ρ and W unstable.

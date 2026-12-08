@@ -15,6 +15,11 @@ Try: `python cli.py evaluate --evidence sample_data/synthetic/evidence_root_logi
 Import with `--synthetic` so the scan is labelled SYNTHETIC.
 
 ## `host_evidence_sandbox_container.json` — real collection, but NOT your target VM
-A genuine read-only collection from the Ubuntu 24.04 build container used to develop this project
+A genuine read-only collection from the Ubuntu 24.04 development container (not a lab VM)
 (no OpenSSH, no UFW, systemd not PID 1). It shows how unavailable evidence becomes UNKNOWN or a recorded
 limitation. Do not cite it as an assessment of your lab VM.
+
+## `threat_intel/known_exploited_vulnerabilities.json` — real public data
+The CISA Known Exploited Vulnerabilities catalogue (US government work, public domain), version shown in
+its `catalogVersion` field. Import with `python cli.py import-intel --kind kev --file …`; refresh with
+`python cli.py fetch-intel`.

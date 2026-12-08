@@ -22,11 +22,6 @@ from core.catalog import CHECKS
 from storage.database import Database
 
 VOLATILE_KEYS = {"collected_at"}
-# Collection metadata: HOW a value was obtained (sshd -T vs config parsing, systemd vs /proc, which file/line).
-# A change here (e.g. running once with and once without root) is not a configuration change, so it is
-# kept in the stored evidence but excluded from configuration-drift comparison. The values themselves
-# are still compared.
-COLLECTION_META_KEYS = {"method", "value_origin"}
 _LINE_SUFFIX = re.compile(r":\d+$")
 DETERMINED = ("COMPLIANT", "NON_COMPLIANT")
 UNDETERMINED = ("UNKNOWN", "ERROR")
@@ -60,8 +55,8 @@ def normalize_check(check: dict[str, Any] | None) -> dict[str, Any] | None:
     """Normalized, drift-relevant view of one check's evidence (no timestamps, no sources)."""
     if check is None:
         return None
-    ev = {k: v for k, v in (check.get("evidence") or {}).items() if k not in COLLECTION_META_KEYS}
-    return _norm({"collector_status": check.get("collector_status"), "evidence": _strip_origin_lines(ev)})
+    return _norm({"collector_status": check.get("collector_status"),
+                  "evidence": _strip_origin_lines(check.get("evidence", {}))})
 
 
 def normalize_evidence(doc: dict[str, Any]) -> dict[str, Any]:

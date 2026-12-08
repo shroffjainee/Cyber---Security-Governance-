@@ -99,7 +99,7 @@ CREATE TABLE IF NOT EXISTS vulnerability_scans (
     source_report_id TEXT,
     source_file      TEXT NOT NULL,
     file_sha256      TEXT NOT NULL UNIQUE,
-    report_format    TEXT NOT NULL CHECK (report_format IN ('GREENBONE_XML','GREENBONE_CSV')),
+    report_format    TEXT NOT NULL CHECK (report_format IN ('GREENBONE_XML','GREENBONE_CSV','UBUNTU_OVAL')),
     scanner_version  TEXT,
     scan_started_at  TEXT,
     scan_ended_at    TEXT,
@@ -184,3 +184,41 @@ CREATE TABLE IF NOT EXISTS risk_explanations (
     created_at     TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS ix_expl_score ON risk_explanations(score_id);
+
+-- ------------------------------------------------------------------ v2
+-- Public threat-intelligence feeds (imported from downloaded files; never
+-- fetched during scoring).  Each import replaces the previous copy of that
+-- feed; threat_intel_feeds keeps the provenance of every import.
+CREATE TABLE IF NOT EXISTS threat_intel_feeds (
+    feed_import_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    feed           TEXT NOT NULL CHECK (feed IN ('CISA_KEV','FIRST_EPSS','NVD_CVE')),
+    feed_version   TEXT,          -- KEV catalogVersion / EPSS score_date / NVD timestamp
+    source_file    TEXT NOT NULL,
+    file_sha256    TEXT NOT NULL,
+    record_count   INTEGER NOT NULL,
+    imported_at    TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS kev_entries (
+    cve_id            TEXT PRIMARY KEY,
+    vendor_project    TEXT,
+    product           TEXT,
+    date_added        TEXT,
+    due_date          TEXT,
+    known_ransomware  TEXT
+);
+
+CREATE TABLE IF NOT EXISTS epss_scores (
+    cve_id      TEXT PRIMARY KEY,
+    epss        REAL NOT NULL CHECK (epss >= 0 AND epss <= 1),
+    percentile  REAL CHECK (percentile IS NULL OR (percentile >= 0 AND percentile <= 1)),
+    score_date  TEXT
+);
+
+CREATE TABLE IF NOT EXISTS nvd_cvss (
+    cve_id        TEXT PRIMARY KEY,
+    base_score    REAL NOT NULL CHECK (base_score >= 0 AND base_score <= 10),
+    cvss_version  TEXT,
+    vector        TEXT,
+    last_modified TEXT
+);

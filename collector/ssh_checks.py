@@ -1,4 +1,5 @@
-"""SSH-001 (root login) and SSH-002 (password authentication).
+"""SSH-001 (root login), SSH-002 (password authentication),
+SSH-003 (session hardening) and SSH-004 (sshd configuration file permissions).
 
 Evidence precedence:
 1. ``sshd -T`` — prints the *effective* global configuration after all
@@ -19,12 +20,16 @@ from __future__ import annotations
 import os
 from typing import Any
 
-from collector.common import Context, make_check, strip_comment
+from collector.common import Context, make_check, stat_path, strip_comment
 
 SSHD_CONFIG = "/etc/ssh/sshd_config"
 SSHD_BINARIES = ("/usr/sbin/sshd", "/usr/bin/sshd")
 DEFAULTS = {"permitrootlogin": "prohibit-password", "passwordauthentication": "yes",
-            "kbdinteractiveauthentication": "yes"}
+            "kbdinteractiveauthentication": "yes",
+            # SSH-003 keywords (OpenSSH defaults, see sshd_config(5))
+            "maxauthtries": "6", "permitemptypasswords": "no", "x11forwarding": "no",
+            "logingracetime": "120", "clientaliveinterval": "0"}
+SESSION_KEYS = ("maxauthtries", "permitemptypasswords", "x11forwarding", "logingracetime", "clientaliveinterval")
 ALIASES = {"challengeresponseauthentication": "kbdinteractiveauthentication"}
 WANTED = set(DEFAULTS)
 MAX_INCLUDE_DEPTH = 16
@@ -89,6 +94,40 @@ def _parse_config(ctx: Context, path: str, depth: int, entries: list[dict[str, A
         if key in WANTED:
             entries.append({"key": key, "value": value.split()[0].lower() if value else "",
                             "origin": f"{path}:{lineno}", "in_match": in_match, "criteria": match_criteria})
+
+
+def ssh_seconds(value: str | None) -> int | None:
+    """sshd time format: 90, 2m, 1m30s, 1h -> seconds (None if unparsable)."""
+    if value is None:
+        return None
+    total, num = 0, ""
+    units = {"s": 1, "m": 60, "h": 3600, "d": 86400, "w": 604800}
+    for ch in value.strip().lower():
+        if ch.isdigit():
+            num += ch
+        elif ch in units and num:
+            total += int(num) * units[ch]
+            num = ""
+        else:
+            return None
+    return total + (int(num) if num else 0)
+
+
+def _int(value: str | None) -> int | None:
+    try:
+        return int(value) if value is not None else None
+    except ValueError:
+        return None
+
+
+def _config_file_stats(ctx: Context, files: list[str]) -> dict[str, Any]:
+    targets = [SSHD_CONFIG] + [f for f in ctx.glob("/etc/ssh/sshd_config.d/*.conf")]
+    out: dict[str, Any] = {}
+    for f in dict.fromkeys(targets + files):
+        st = stat_path(ctx, f)
+        if st.get("exists"):
+            out[f] = {k: st[k] for k in ("mode_octal", "owner", "group", "uid", "gid")}
+    return out
 
 
 def collect_ssh(ctx: Context) -> dict[str, dict[str, Any]]:
@@ -174,4 +213,22 @@ def collect_ssh(ctx: Context) -> dict[str, dict[str, Any]]:
         "match_overrides": sorted(match_overrides["passwordauthentication"]
                                   + match_overrides["kbdinteractiveauthentication"]),
     }, sources, errors, limitations)
-    return {"SSH-001": ssh1, "SSH-002": ssh2}
+    applicable = installed is not False
+    ssh3 = make_check("SSH-003", "SSH session hardening (auth tries, empty passwords, X11, timeouts)", status, {
+        **common,
+        "applicable": applicable, "na_reason": None if applicable else "openssh-server is not installed",
+        "max_auth_tries": _int(values["maxauthtries"]),
+        "permit_empty_passwords": values["permitemptypasswords"],
+        "x11_forwarding": values["x11forwarding"],
+        "login_grace_time": ssh_seconds(values["logingracetime"]),
+        "client_alive_interval": ssh_seconds(values["clientaliveinterval"]),
+        "value_origin": {k: origins[k] for k in SESSION_KEYS},
+        "match_overrides": sorted(o for k in SESSION_KEYS for o in match_overrides[k]),
+    }, sources, errors, limitations)
+    file_stats = _config_file_stats(ctx, files) if applicable else {}
+    ssh4_status = status if not applicable or file_stats else ("ERROR" if status == "ERROR" else "PARTIAL")
+    ssh4 = make_check("SSH-004", "sshd configuration file permissions", ssh4_status, {
+        "applicable": applicable, "na_reason": None if applicable else "openssh-server is not installed",
+        "files": file_stats if (file_stats or not applicable) else None,
+    }, ["os.stat() of /etc/ssh/sshd_config and sshd_config.d/*.conf"], [], [])
+    return {"SSH-001": ssh1, "SSH-002": ssh2, "SSH-003": ssh3, "SSH-004": ssh4}

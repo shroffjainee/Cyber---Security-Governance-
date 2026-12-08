@@ -1,0 +1,101 @@
+{
+ "asset_id": "lab-01",
+ "seed": 2026,
+ "start": "2026-12-08T07:50:00Z",
+ "end": "2026-12-08T09:50:00Z",
+ "episodes": [
+  {
+   "episode_id": "lab-01-E001",
+   "injection_id": "benign_sshd_comment",
+   "kind": "BENIGN",
+   "apply_at": "2026-12-08T07:56:00Z",
+   "revert_at": "2026-12-08T08:05:03Z"
+  },
+  {
+   "episode_id": "lab-01-E002",
+   "injection_id": "weak_password_length",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T08:07:14Z",
+   "revert_at": "2026-12-08T08:16:22Z"
+  },
+  {
+   "episode_id": "lab-01-E003",
+   "injection_id": "sshd_config_world_readable",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T08:18:10Z",
+   "revert_at": "2026-12-08T08:27:21Z"
+  },
+  {
+   "episode_id": "lab-01-E004",
+   "injection_id": "var_tmp_no_sticky",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T08:28:32Z",
+   "revert_at": "2026-12-08T08:35:33Z"
+  },
+  {
+   "episode_id": "lab-01-E005",
+   "injection_id": "shadow_world_readable",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T08:30:05Z",
+   "revert_at": "2026-12-08T08:37:12Z"
+  },
+  {
+   "episode_id": "lab-01-E006",
+   "injection_id": "prohibited_service",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T08:38:38Z",
+   "revert_at": "2026-12-08T08:45:10Z"
+  },
+  {
+   "episode_id": "lab-01-E007",
+   "injection_id": "lockout_too_lenient",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T08:46:26Z",
+   "revert_at": "2026-12-08T08:52:37Z"
+  },
+  {
+   "episode_id": "lab-01-E008",
+   "injection_id": "uid0_backdoor",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T08:53:40Z",
+   "revert_at": "2026-12-08T09:01:10Z"
+  },
+  {
+   "episode_id": "lab-01-E009",
+   "injection_id": "ssh_x11_forwarding",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T08:57:05Z",
+   "revert_at": "2026-12-08T09:04:32Z"
+  },
+  {
+   "episode_id": "lab-01-E010",
+   "injection_id": "ip_forwarding_on",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T09:06:59Z",
+   "revert_at": "2026-12-08T09:15:41Z"
+  },
+  {
+   "episode_id": "lab-01-E011",
+   "injection_id": "tmp_exec_allowed",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T09:09:37Z",
+   "revert_at": "2026-12-08T09:21:08Z"
+  },
+  {
+   "episode_id": "lab-01-E012",
+   "injection_id": "benign_ufw_rule",
+   "kind": "BENIGN",
+   "apply_at": "2026-12-08T09:23:30Z",
+   "revert_at": "2026-12-08T09:30:35Z"
+  },
+  {
+   "episode_id": "lab-01-E013",
+   "injection_id": "ssh_password_auth",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T09:31:57Z",
+   "revert_at": "2026-12-08T09:37:32Z"
+  }
+ ],
+ "generator": "lab/campaign.py make_plan v1",
+ "excluded": {}
+}

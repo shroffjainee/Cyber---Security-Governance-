@@ -1,0 +1,122 @@
+{
+ "asset_id": "lab-03",
+ "seed": 2026,
+ "start": "2026-12-08T07:49:00Z",
+ "end": "2026-12-08T09:49:00Z",
+ "episodes": [
+  {
+   "episode_id": "lab-03-E001",
+   "injection_id": "benign_ufw_rule",
+   "kind": "BENIGN",
+   "apply_at": "2026-12-08T07:55:00Z",
+   "revert_at": "2026-12-08T08:03:00Z"
+  },
+  {
+   "episode_id": "lab-03-E002",
+   "injection_id": "benign_ufw_rule",
+   "kind": "BENIGN",
+   "apply_at": "2026-12-08T08:05:59Z",
+   "revert_at": "2026-12-08T08:11:19Z"
+  },
+  {
+   "episode_id": "lab-03-E003",
+   "injection_id": "benign_sshd_comment",
+   "kind": "BENIGN",
+   "apply_at": "2026-12-08T08:12:19Z",
+   "revert_at": "2026-12-08T08:18:55Z"
+  },
+  {
+   "episode_id": "lab-03-E004",
+   "injection_id": "uid0_backdoor",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T08:20:56Z",
+   "revert_at": "2026-12-08T08:30:11Z"
+  },
+  {
+   "episode_id": "lab-03-E005",
+   "injection_id": "logging_volatile",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T08:24:49Z",
+   "revert_at": "2026-12-08T08:37:28Z"
+  },
+  {
+   "episode_id": "lab-03-E006",
+   "injection_id": "sudo_nopasswd",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T08:39:26Z",
+   "revert_at": "2026-12-08T08:45:11Z"
+  },
+  {
+   "episode_id": "lab-03-E007",
+   "injection_id": "tmp_exec_allowed",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T08:41:51Z",
+   "revert_at": "2026-12-08T08:46:49Z"
+  },
+  {
+   "episode_id": "lab-03-E008",
+   "injection_id": "lockout_too_lenient",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T08:49:13Z",
+   "revert_at": "2026-12-08T08:53:52Z"
+  },
+  {
+   "episode_id": "lab-03-E009",
+   "injection_id": "timesync_stopped",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T08:56:46Z",
+   "revert_at": "2026-12-08T09:01:11Z"
+  },
+  {
+   "episode_id": "lab-03-E010",
+   "injection_id": "var_tmp_no_sticky",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T09:03:28Z",
+   "revert_at": "2026-12-08T09:07:48Z"
+  },
+  {
+   "episode_id": "lab-03-E011",
+   "injection_id": "ip_forwarding_on",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T09:05:27Z",
+   "revert_at": "2026-12-08T09:10:19Z"
+  },
+  {
+   "episode_id": "lab-03-E012",
+   "injection_id": "umask_weak",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T09:11:35Z",
+   "revert_at": "2026-12-08T09:18:35Z"
+  },
+  {
+   "episode_id": "lab-03-E013",
+   "injection_id": "ssh_password_auth",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T09:14:35Z",
+   "revert_at": "2026-12-08T09:20:11Z"
+  },
+  {
+   "episode_id": "lab-03-E014",
+   "injection_id": "sshd_config_world_readable",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T09:21:14Z",
+   "revert_at": "2026-12-08T09:26:47Z"
+  },
+  {
+   "episode_id": "lab-03-E015",
+   "injection_id": "ssh_root_login",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T09:29:26Z",
+   "revert_at": "2026-12-08T09:39:09Z"
+  },
+  {
+   "episode_id": "lab-03-E016",
+   "injection_id": "weak_password_length",
+   "kind": "FAULT",
+   "apply_at": "2026-12-08T09:32:01Z",
+   "revert_at": "2026-12-08T09:42:14Z"
+  }
+ ],
+ "generator": "lab/campaign.py make_plan v1",
+ "excluded": {}
+}

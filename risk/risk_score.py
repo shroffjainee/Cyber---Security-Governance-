@@ -65,7 +65,8 @@ def _r2(x: float | None) -> float | None:
 
 # ---------------------------------------------------------------- components
 def vulnerability_component(findings: list[dict[str, Any]] | None, scan: dict[str, Any] | None,
-                            cfg: dict[str, Any], now: datetime) -> dict[str, Any]:
+                            cfg: dict[str, Any], now: datetime, intel: dict[str, dict[str, Any]] | None = None,
+                            intel_cfg: dict[str, Any] | None = None) -> dict[str, Any]:
     if scan is None or findings is None:
         return {"value": None, "available": False, "stale": False, "lower": 0.0, "upper": 100.0,
                 "note": "No vulnerability scan imported: vulnerability risk is unknown (not zero).",
@@ -90,11 +91,27 @@ def vulnerability_component(findings: list[dict[str, Any]] | None, scan: dict[st
                 s, basis = cfg["label_fallback_cvss"][label], f"label:{label}"
             else:
                 s, basis = cfg["unknown_cvss_default"], "default"
-            estimated += 1
+            nvd = [intel[c]["nvd_score"] for c in (f.get("cves") or []) if intel and "nvd_score" in intel.get(c, {})]
+            if nvd:
+                s, basis = max(nvd), "nvd"
+            else:
+                estimated += 1
         s = max(0.0, min(10.0, float(s)))
+        base_s = s
+        kev = epss = None
+        if intel is not None and intel_cfg:
+            cves = [c.upper() for c in (f.get("cves") or [])]
+            kev = any("kev" in intel.get(c, {}) for c in cves)
+            ps = [intel[c]["epss"] for c in cves if "epss" in intel.get(c, {})]
+            epss = max(ps) if ps else None
+            if kev:
+                s = max(s, float(intel_cfg["kev_floor"]))
+            if epss is not None:
+                s = min(10.0, s + float(intel_cfg["epss_max_boost"]) * epss)
         if s < cfg["min_cvss_counted"]:
             continue
-        counted.append({"finding_id": f.get("finding_id"), "key": f["finding_key"], "s": s, "basis": basis,
+        counted.append({"finding_id": f.get("finding_id"), "key": f["finding_key"], "s": round(s, 2), "basis": basis,
+                        "base": base_s, "kev": kev, "epss": epss,
                         "name": f.get("name"), "cves": f.get("cves") or []})
     if counted:
         max_s = max(c["s"] for c in counted)
@@ -104,7 +121,10 @@ def vulnerability_component(findings: list[dict[str, Any]] | None, scan: dict[st
         max_s, breadth, value = 0.0, 0.0, 0.0
     value = max(0.0, min(100.0, value))
     counted.sort(key=lambda c: -c["s"])
-    note = f"{len(counted)} counted open findings, max CVSS {max_s:.1f}, breadth {breadth:.1f}"
+    kev_n = sum(1 for c in counted if c["kev"])
+    note = f"{len(counted)} counted open findings, max severity {max_s:.1f}, breadth {breadth:.1f}"
+    if kev_n:
+        note += f"; {kev_n} on CISA KEV (actively exploited)"
     if stale:
         note += f"; scan is STALE ({'unknown age' if age_days is None else f'{age_days:.0f} days old'})"
     return {"value": value, "available": True, "stale": stale, "lower": value, "upper": value, "note": note,
@@ -112,7 +132,9 @@ def vulnerability_component(findings: list[dict[str, Any]] | None, scan: dict[st
             "details": {"scan_id": scan.get("scan_id"), "scan_time": iso(scan_time) if scan_time else None,
                         "age_days": _r2(age_days), "max_cvss": max_s, "breadth": _r2(breadth),
                         "counted": len(counted), "estimated_cvss": estimated, "excluded_low_qod": excluded_qod,
-                        "top": [{k: c[k] for k in ("finding_id", "name", "s", "basis", "cves")} for c in counted[:5]],
+                        "kev_findings": kev_n, "threat_intel_used": intel is not None and bool(intel_cfg),
+                        "top": [{k: c[k] for k in ("finding_id", "name", "s", "base", "basis", "kev", "epss", "cves")}
+                                for c in counted[:5]],
                         "scores_by_key": {c["key"]: c["s"] for c in counted[:500]}}}
 
 
@@ -234,11 +256,12 @@ def score_from_components(components: dict[str, dict[str, Any]], weights: dict[s
 def compute_risk(model: dict[str, Any], *, check_results: dict[str, dict[str, Any]] | None,
                  findings: list[dict[str, Any]] | None, scan: dict[str, Any] | None,
                  drift_events: list[dict[str, Any]] | None, is_baseline: bool, criticality: str | None,
-                 now: datetime | None = None) -> dict[str, Any]:
+                 now: datetime | None = None, intel: dict[str, dict[str, Any]] | None = None,
+                 intel_status: str | None = None) -> dict[str, Any]:
     """Pure scoring function (no database access) — deterministic for identical inputs."""
     now = now or utc_now()
     comps = {
-        "V": vulnerability_component(findings, scan, model["vulnerability"], now),
+        "V": vulnerability_component(findings, scan, model["vulnerability"], now, intel, model.get("threat_intel")),
         "C": compliance_component(check_results, model["compliance"]),
         "D": drift_component(drift_events, {c: r["status"] for c, r in (check_results or {}).items()} if check_results is not None else None,
                              is_baseline, model["drift"]),
@@ -248,6 +271,8 @@ def compute_risk(model: dict[str, Any], *, check_results: dict[str, dict[str, An
         for key in ("value", "lower", "upper"):
             c[key] = _r2(c[key])
     out = combine(comps, model["weights"], model["bands"])
+    if intel_status and comps["V"]["available"]:
+        out["warnings"].append(intel_status)
     out["components"] = comps
     out["weights"] = model["weights"]
     out["model_version"] = model["model_version"]
@@ -268,7 +293,10 @@ def score_explanations(result: dict[str, Any]) -> list[dict[str, Any]]:
         if k == "V":
             for t in comp["details"].get("top", []):
                 rows.append({"component": "V", "factor": "vulnerability",
-                             "detail": f"{t['name']} — severity {t['s']} ({t['basis']}); CVEs: {', '.join(t['cves']) or 'none listed'}",
+                             "detail": f"{t['name']} — severity {t['s']} ({t['basis']} {t.get('base')}"
+                                       f"{'; CISA KEV: actively exploited' if t.get('kev') else ''}"
+                                       f"{'; EPSS ' + format(t['epss'], '.3f') if t.get('epss') is not None else ''}); "
+                                       f"CVEs: {', '.join(t['cves']) or 'none listed'}",
                              "evidence_ref": f"vulnerability_findings:{t['finding_id']}"})
         if k == "C":
             for i in comp["details"].get("issues", []):
@@ -301,8 +329,20 @@ def gather_inputs(db: Database, asset_id: str, model: dict[str, Any], now: datet
         is_baseline = db.previous_comparable_run(asset_id, run["run_id"], run["data_origin"]) is None
     scan = db.latest_scan(asset_id, at=iso(now))
     findings = db.findings_for_scan(scan["scan_id"]) if scan else None
+    intel, intel_status = None, None
+    tcfg = model.get("threat_intel")
+    if tcfg and findings is not None:
+        feeds = {f: db.latest_feed(f) for f in ("CISA_KEV", "FIRST_EPSS")}
+        missing = [f for f, row in feeds.items() if row is None]
+        stale = [f for f, row in feeds.items() if row and (now - parse_iso(row["imported_at"])).days > tcfg["max_feed_age_days"]]
+        if len(missing) < 2:
+            intel = db.intel_for_cves([c for f in findings for c in (f.get("cves") or [])])
+        if missing:
+            intel_status = f"Threat intelligence not imported ({', '.join(missing)}): vulnerability severity is CVSS-based for these feeds."
+        elif stale:
+            intel_status = f"Threat intelligence feed(s) older than {tcfg['max_feed_age_days']} days: {', '.join(stale)}."
     return {"asset": asset, "run": run, "scan": scan, "check_results": check_results, "findings": findings,
-            "drift_events": events, "is_baseline": is_baseline}
+            "drift_events": events, "is_baseline": is_baseline, "intel": intel, "intel_status": intel_status}
 
 
 def score_asset(db: Database, asset_id: str, model: dict[str, Any], now: datetime | None = None) -> int:
@@ -313,7 +353,8 @@ def score_asset(db: Database, asset_id: str, model: dict[str, Any], now: datetim
     inp = gather_inputs(db, asset_id, model, now)
     result = compute_risk(model, check_results=inp["check_results"], findings=inp["findings"], scan=inp["scan"],
                           drift_events=inp["drift_events"], is_baseline=inp["is_baseline"],
-                          criticality=inp["asset"]["criticality"], now=now)
+                          criticality=inp["asset"]["criticality"], now=now, intel=inp["intel"],
+                          intel_status=inp["intel_status"])
     comps = result["components"]
     origin = "SYNTHETIC" if inp["asset"]["data_origin"] == "SYNTHETIC" else "HOST"
     row = {

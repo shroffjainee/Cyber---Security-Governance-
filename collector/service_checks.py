@@ -34,44 +34,6 @@ def parse_unit_list(text: str) -> list[str]:
     return sorted(names)
 
 
-def normalize_process_name(name: str) -> str:
-    """Map a process name to the service name used in policy lists ("in.telnetd" -> "telnetd")."""
-    name = name.strip()
-    if name.startswith("in."):
-        name = name[3:]
-    return name
-
-
-def list_running_processes(ctx: Context) -> list[str] | None:
-    """Read-only fallback when systemd is not PID 1 (containers, minimal hosts).
-
-    Returns None when /proc cannot be read.  Only processes that correspond to an
-    installed service definition (systemd unit file or SysV init script) are kept,
-    so short-lived shells/tools do not appear as false configuration drift."""
-    procs = ctx.glob("/proc/[0-9]*/comm")
-    if not procs:
-        return None
-    names = set()
-    for comm in procs:
-        text, err = ctx.read_text(comm)
-        if err or not text:
-            continue
-        n = normalize_process_name(text)
-        if n and _is_service(ctx, n):
-            names.add(n)
-    return sorted(names)
-
-
-SERVICE_DIRS = ("/lib/systemd/system", "/usr/lib/systemd/system", "/etc/systemd/system")
-
-
-def _is_service(ctx: Context, name: str) -> bool:
-    for d in SERVICE_DIRS:
-        if ctx.exists(f"{d}/{name}.service") or ctx.exists(f"{d}/{name}.socket"):
-            return True
-    return ctx.exists(f"/etc/init.d/{name}")
-
-
 def collect_services(ctx: Context) -> dict[str, Any]:
     title = "No prohibited network services running or enabled"
     errors: list[str] = []
@@ -82,20 +44,12 @@ def collect_services(ctx: Context) -> dict[str, Any]:
                    "--no-legend", "--no-pager"]
     running = ctx.run(running_cmd)
     enabled = ctx.run(enabled_cmd)
-    ev: dict[str, Any] = {"running_units": None, "enabled_units": None, "method": "systemd"}
-    limitations = ["Only systemd units are inspected; processes started outside systemd are not detected."]
+    ev: dict[str, Any] = {"running_units": None, "enabled_units": None}
     if running.ok:
         ev["running_units"] = parse_unit_list(running.stdout)
         sources.append("systemctl list-units (running/listening)")
     else:
         errors.append(f"running units unavailable: {running.error or running.stderr.strip()[:160]}")
-        procs = list_running_processes(ctx)
-        if procs is not None:
-            ev["running_units"] = procs
-            ev["method"] = "proc_fallback"
-            sources.append("/proc/*/comm (running process names; systemd unavailable)")
-            limitations = ["systemd unavailable: running services taken from the process table; enabled "
-                           "(start-at-boot) units could not be determined."]
     if enabled.ok:
         ev["enabled_units"] = parse_unit_list(enabled.stdout)
         sources.append("systemctl list-unit-files (enabled)")
@@ -107,4 +61,5 @@ def collect_services(ctx: Context) -> dict[str, Any]:
         status = "PARTIAL"
     else:
         status = "OK"
+    limitations = ["Only systemd units are inspected; processes started outside systemd are not detected."]
     return make_check("SVC-001", title, status, ev, sources, errors, limitations)

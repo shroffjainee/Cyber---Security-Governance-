@@ -1,0 +1,23 @@
+{
+  "raw": {
+    "recall": 0.955,
+    "precision": 0.866,
+    "f1": 0.908,
+    "missed": 6,
+    "fp_observations": 71
+  },
+  "ineffective_injections": [
+    "lab-02-E011",
+    "lab-03-E005",
+    "lab-05-E003",
+    "lab-08-E009",
+    "lab-09-E011",
+    "lab-12-E006"
+  ],
+  "revert_side_effect_observations": 77,
+  "corrected": {
+    "recall": 1.0,
+    "fp_observations": 0,
+    "precision": 1.0
+  }
+}

@@ -1,0 +1,1015 @@
+{
+  "asset": {
+    "asset_id": "lab-10",
+    "hostname": "runnervmdxvd2",
+    "os_release": {
+      "id": "ubuntu",
+      "pretty_name": "Ubuntu 24.04.5 LTS",
+      "version_id": "24.04"
+    }
+  },
+  "checks": {
+    "ACC-001": {
+      "check_id": "ACC-001",
+      "collected_at": "2026-12-08T08:09:19Z",
+      "collector_status": "OK",
+      "errors": [],
+      "evidence": {
+        "account_count": 41,
+        "gid0_accounts": [],
+        "gid0_groups": [
+          "root"
+        ],
+        "uid0_accounts": [
+          "root"
+        ],
+        "unshadowed_accounts": []
+      },
+      "limitations": [],
+      "sources": [
+        "/etc/group",
+        "/etc/passwd (name, uid, gid, shadow marker only)"
+      ],
+      "title": "Root is the only privileged account; passwords shadowed"
+    },
+    "AUD-001": {
+      "check_id": "AUD-001",
+      "collected_at": "2026-12-08T08:09:19Z",
+      "collector_status": "OK",
+      "errors": [],
+      "evidence": {
+        "auditd_active": true,
+        "auditd_enabled": true,
+        "auditd_installed": true
+      },
+      "limitations": [
+        "Audit rule content is not evaluated, only that the daemon runs."
+      ],
+      "sources": [
+        "dpkg-query auditd",
+        "systemctl is-enabled/is-active auditd"
+      ],
+      "title": "Audit daemon (auditd) installed and running"
+    },
+    "BAN-001": {
+      "check_id": "BAN-001",
+      "collected_at": "2026-12-08T08:09:19Z",
+      "collector_status": "OK",
+      "errors": [],
+      "evidence": {
+        "bad_permissions": [],
+        "banner_present": true,
+        "disclosures": [],
+        "files": {
+          "/etc/issue": {
+            "exists": true,
+            "length": 65,
+            "mode_octal": "0644"
+          },
+          "/etc/issue.net": {
+            "exists": true,
+            "length": 65,
+            "mode_octal": "0644"
+          }
+        }
+      },
+      "limitations": [],
+      "sources": [
+        "/etc/issue",
+        "/etc/issue.net"
+      ],
+      "title": "Login warning banners"
+    },
+    "CRON-001": {
+      "check_id": "CRON-001",
+      "collected_at": "2026-12-08T08:09:19Z",
+      "collector_status": "OK",
+      "errors": [],
+      "evidence": {
+        "applicable": true,
+        "bad_paths": [],
+        "na_reason": null,
+        "paths": {
+          "/etc/cron.d": {
+            "group": "root",
+            "mode_octal": "0700",
+            "owner": "root"
+          },
+          "/etc/cron.daily": {
+            "group": "root",
+            "mode_octal": "0700",
+            "owner": "root"
+          },
+          "/etc/cron.hourly": {
+            "group": "root",
+            "mode_octal": "0700",
+            "owner": "root"
+          },
+          "/etc/cron.monthly": {
+            "group": "root",
+            "mode_octal": "0700",
+            "owner": "root"
+          },
+          "/etc/cron.weekly": {
+            "group": "root",
+            "mode_octal": "0700",
+            "owner": "root"
+          },
+          "/etc/crontab": {
+            "group": "root",
+            "mode_octal": "0600",
+            "owner": "root"
+          }
+        }
+      },
+      "limitations": [],
+      "sources": [
+        "os.stat() of /etc/crontab and /etc/cron.*"
+      ],
+      "title": "Cron file and directory permissions"
+    },
+    "FILE-001": {
+      "check_id": "FILE-001",
+      "collected_at": "2026-12-08T08:09:18Z",
+      "collector_status": "OK",
+      "errors": [],
+      "evidence": {
+        "files": {
+          "/etc/group": {
+            "exists": true,
+            "gid": 0,
+            "group": "root",
+            "is_regular": true,
+            "mode": 420,
+            "mode_octal": "0644",
+            "owner": "root",
+            "uid": 0
+          },
+          "/etc/gshadow": {
+            "exists": true,
+            "gid": 42,
+            "group": "shadow",
+            "is_regular": true,
+            "mode": 416,
+            "mode_octal": "0640",
+            "owner": "root",
+            "uid": 0
+          },
+          "/etc/passwd": {
+            "exists": true,
+            "gid": 0,
+            "group": "root",
+            "is_regular": true,
+            "mode": 420,
+            "mode_octal": "0644",
+            "owner": "root",
+            "uid": 0
+          },
+          "/etc/shadow": {
+            "exists": true,
+            "gid": 42,
+            "group": "shadow",
+            "is_regular": true,
+            "mode": 416,
+            "mode_octal": "0640",
+            "owner": "root",
+            "uid": 0
+          }
+        }
+      },
+      "limitations": [],
+      "sources": [
+        "stat /etc/group",
+        "stat /etc/gshadow",
+        "stat /etc/passwd",
+        "stat /etc/shadow"
+      ],
+      "title": "Account database file permissions and ownership"
+    },
+    "FILE-002": {
+      "check_id": "FILE-002",
+      "collected_at": "2026-12-08T08:09:19Z",
+      "collector_status": "OK",
+      "errors": [],
+      "evidence": {
+        "directories": {
+          "/dev/shm": {
+            "mode_octal": "1777",
+            "sticky": true,
+            "world_writable": true
+          },
+          "/tmp": {
+            "mode_octal": "1777",
+            "sticky": true,
+            "world_writable": true
+          },
+          "/var/tmp": {
+            "mode_octal": "1777",
+            "sticky": true,
+            "world_writable": true
+          }
+        },
+        "missing_sticky": []
+      },
+      "limitations": [
+        "Only the standard temporary directories are inspected, not a full filesystem walk."
+      ],
+      "sources": [
+        "os.stat() of /tmp, /var/tmp, /dev/shm"
+      ],
+      "title": "Sticky bit on world-writable temporary directories"
+    },
+    "FS-001": {
+      "check_id": "FS-001",
+      "collected_at": "2026-12-08T08:09:19Z",
+      "collector_status": "OK",
+      "errors": [],
+      "evidence": {
+        "dev_shm_missing_options": [],
+        "tmp_missing_options": [],
+        "tmp_separate": true
+      },
+      "limitations": [
+        "Reflects current mounts; /etc/fstab changes take effect only after remount/reboot."
+      ],
+      "sources": [
+        "/proc/self/mounts"
+      ],
+      "title": "Temporary filesystems mounted with restrictive options"
+    },
+    "FS-002": {
+      "check_id": "FS-002",
+      "collected_at": "2026-12-08T08:09:19Z",
+      "collector_status": "OK",
+      "errors": [],
+      "evidence": {
+        "loadable_modules": [],
+        "loaded_modules": [],
+        "modules_checked": [
+          "cramfs",
+          "freevxfs",
+          "hfs",
+          "hfsplus",
+          "jffs2",
+          "udf"
+        ],
+        "not_blacklisted": []
+      },
+      "limitations": [],
+      "sources": [
+        "/etc/modprobe.d/blacklist-ath_pci.conf",
+        "/etc/modprobe.d/blacklist-firewire.conf",
+        "/etc/modprobe.d/blacklist-framebuffer.conf",
+        "/etc/modprobe.d/blacklist-nouveau.conf",
+        "/etc/modprobe.d/blacklist-radeon-instinct.conf",
+        "/etc/modprobe.d/blacklist-rare-network.conf",
+        "/etc/modprobe.d/blacklist.conf",
+        "/etc/modprobe.d/disable-algif_aead.conf",
+        "/etc/modprobe.d/iwlwifi.conf",
+        "/etc/modprobe.d/mdadm.conf",
+        "/etc/modprobe.d/rdf-cis-fs.conf",
+        "/lib/modprobe.d/aliases.conf",
+        "/lib/modprobe.d/blacklist_linux-azure-7.0_7.0.0-1020-azure.conf",
+        "/lib/modprobe.d/fbdev-blacklist.conf",
+        "/lib/modprobe.d/systemd.conf",
+        "/proc/modules",
+        "/usr/lib/modprobe.d/aliases.conf",
+        "/usr/lib/modprobe.d/blacklist_linux-azure-7.0_7.0.0-1020-azure.conf",
+        "/usr/lib/modprobe.d/fbdev-blacklist.conf",
+        "/usr/lib/modprobe.d/systemd.conf"
+      ],
+      "title": "Unused filesystem kernel modules disabled"
+    },
+    "FW-001": {
+      "check_id": "FW-001",
+      "collected_at": "2026-12-08T08:09:18Z",
+      "collector_status": "OK",
+      "errors": [],
+      "evidence": {
+        "active": true,
+        "default_incoming": "deny",
+        "default_outgoing": "allow",
+        "firewall_tool": "ufw",
+        "installed": true,
+        "method": "ufw status verbose",
+        "rule_count": 2,
+        "rules": [
+          "22/tcp (OpenSSH (v6)) | ALLOW IN | Anywhere (v6)",
+          "22/tcp (OpenSSH) | ALLOW IN | Anywhere"
+        ]
+      },
+      "limitations": [],
+      "sources": [
+        "ufw status verbose"
+      ],
+      "title": "Host firewall (UFW) active with default-deny inbound"
+    },
+    "KRN-001": {
+      "check_id": "KRN-001",
+      "collected_at": "2026-12-08T08:09:19Z",
+      "collector_status": "OK",
+      "errors": [],
+      "evidence": {
+        "all_accept_redirects": 0,
+        "all_accept_source_route": 0,
+        "all_rp_filter": 1,
+        "all_secure_redirects": 0,
+        "all_send_redirects": 0,
+        "default_accept_redirects": 0,
+        "default_accept_source_route": 0,
+        "default_rp_filter": 1,
+        "default_secure_redirects": 0,
+        "default_send_redirects": 0,
+        "ip_forward": 0,
+        "tcp_syncookies": 1
+      },
+      "limitations": [
+        "IPv4 parameters only; IPv6 equivalents are not evaluated."
+      ],
+      "sources": [
+        "/proc/sys/net/ipv4/conf/all/accept_redirects",
+        "/proc/sys/net/ipv4/conf/all/accept_source_route",
+        "/proc/sys/net/ipv4/conf/all/rp_filter",
+        "/proc/sys/net/ipv4/conf/all/secure_redirects",
+        "/proc/sys/net/ipv4/conf/all/send_redirects",
+        "/proc/sys/net/ipv4/conf/default/accept_redirects",
+        "/proc/sys/net/ipv4/conf/default/accept_source_route",
+        "/proc/sys/net/ipv4/conf/default/rp_filter",
+        "/proc/sys/net/ipv4/conf/default/secure_redirects",
+        "/proc/sys/net/ipv4/conf/default/send_redirects",
+        "/proc/sys/net/ipv4/ip_forward",
+        "/proc/sys/net/ipv4/tcp_syncookies"
+      ],
+      "title": "Kernel network parameters hardened"
+    },
+    "KRN-002": {
+      "check_id": "KRN-002",
+      "collected_at": "2026-12-08T08:09:19Z",
+      "collector_status": "OK",
+      "errors": [],
+      "evidence": {
+        "ptrace_scope": 1,
+        "randomize_va_space": 2,
+        "suid_dumpable": 0
+      },
+      "limitations": [],
+      "sources": [
+        "/proc/sys/fs/suid_dumpable",
+        "/proc/sys/kernel/randomize_va_space",
+        "/proc/sys/kernel/yama/ptrace_scope"
+      ],
+      "title": "Kernel memory and process protections"
+    },
+    "LOCK-001": {
+      "check_id": "LOCK-001",
+      "collected_at": "2026-12-08T08:09:18Z",
+      "collector_status": "OK",
+      "errors": [],
+      "evidence": {
+        "deny": 5,
+        "even_deny_root": false,
+        "fail_interval": 900,
+        "faillock_account": true,
+        "faillock_authfail": true,
+        "faillock_preauth": true,
+        "pam_tally2_present": false,
+        "unlock_time": 900,
+        "value_origin": {
+          "deny": "/etc/security/faillock.conf",
+          "fail_interval": "faillock_default",
+          "unlock_time": "/etc/security/faillock.conf"
+        }
+      },
+      "limitations": [
+        "Only the common-auth/common-account stacks are inspected; service-specific PAM files may differ."
+      ],
+      "sources": [
+        "/etc/pam.d/common-account",
+        "/etc/pam.d/common-auth",
+        "/etc/security/faillock.conf"
+      ],
+      "title": "Account lockout after failed logins (pam_faillock)"
+    },
+    "LOG-001": {
+      "check_id": "LOG-001",
+      "collected_at": "2026-12-08T08:09:19Z",
+      "collector_status": "OK",
+      "errors": [],
+      "evidence": {
+        "journal_dir_exists": true,
+        "journald_active": true,
+        "journald_storage": "persistent",
+        "persistent_logging": true,
+        "rsyslog_active": true,
+        "rsyslog_enabled": true
+      },
+      "limitations": [],
+      "sources": [
+        "/etc/systemd/journald.conf",
+        "/etc/systemd/journald.conf.d/01-rdf.conf",
+        "/usr/lib/systemd/journald.conf.d/syslog.conf",
+        "systemctl is-active systemd-journald/rsyslog"
+      ],
+      "title": "System logging active and persistent"
+    },
+    "MAC-001": {
+      "check_id": "MAC-001",
+      "collected_at": "2026-12-08T08:09:19Z",
+      "collector_status": "OK",
+      "errors": [],
+      "evidence": {
+        "apparmor_enabled": true,
+        "apparmor_installed": true,
+        "profiles_complain": 4,
+        "profiles_enforce": 42,
+        "profiles_loaded": 137,
+        "profiles_other_mode": 0,
+        "profiles_unconfined_by_design": 91
+      },
+      "limitations": [],
+      "sources": [
+        "/sys/kernel/security/apparmor/profiles",
+        "/sys/module/apparmor/parameters/enabled",
+        "dpkg-query apparmor"
+      ],
+      "title": "AppArmor mandatory access control enabled"
+    },
+    "PKG-001": {
+      "check_id": "PKG-001",
+      "collected_at": "2026-12-08T08:09:19Z",
+      "collector_status": "OK",
+      "errors": [],
+      "evidence": {
+        "lists_age_days": 0.2,
+        "pending_security": 0,
+        "pending_security_packages": [],
+        "pending_total": 0
+      },
+      "limitations": [
+        "Accuracy depends on how recently 'apt update' refreshed the package lists."
+      ],
+      "sources": [
+        "apt-get -s upgrade (simulation)"
+      ],
+      "title": "No pending security updates"
+    },
+    "PWD-001": {
+      "check_id": "PWD-001",
+      "collected_at": "2026-12-08T08:09:18Z",
+      "collector_status": "OK",
+      "errors": [],
+      "evidence": {
+        "dcredit": 0,
+        "lcredit": 0,
+        "minclass": 3,
+        "minlen": 14,
+        "ocredit": 0,
+        "pass_max_days": 365,
+        "pass_min_days": 1,
+        "pass_warn_age": 7,
+        "pwquality_enabled": true,
+        "quality_module": "pam_pwquality",
+        "ucredit": 0,
+        "value_origin": {
+          "dcredit": "pwquality_default",
+          "lcredit": "pwquality_default",
+          "minclass": "/etc/security/pwquality.conf.d/01-rdf.conf",
+          "minlen": "/etc/security/pwquality.conf.d/01-rdf.conf",
+          "ocredit": "pwquality_default",
+          "ucredit": "pwquality_default"
+        }
+      },
+      "limitations": [
+        "login.defs ageing applies to newly created accounts; existing accounts need 'chage -l' review."
+      ],
+      "sources": [
+        "/etc/login.defs",
+        "/etc/pam.d/common-password",
+        "/etc/security/pwquality.conf",
+        "/etc/security/pwquality.conf.d/01-rdf.conf"
+      ],
+      "title": "Password quality and ageing requirements"
+    },
+    "SSH-001": {
+      "check_id": "SSH-001",
+      "collected_at": "2026-12-08T08:09:18Z",
+      "collector_status": "OK",
+      "errors": [],
+      "evidence": {
+        "config_files": [
+          "/etc/ssh/sshd_config",
+          "/etc/ssh/sshd_config.d/01-rdf-hardening.conf",
+          "/etc/ssh/sshd_config.d/50-cloud-init.conf",
+          "/etc/ssh/sshd_config.d/50-cloudimg-settings.conf",
+          "/etc/ssh/sshd_config.d/60-cloudimg-settings.conf"
+        ],
+        "match_overrides": [],
+        "method": "sshd -T",
+        "permit_root_login": "no",
+        "sshd_installed": true,
+        "value_origin": "effective (sshd -T)"
+      },
+      "limitations": [],
+      "sources": [
+        "/etc/ssh/sshd_config",
+        "/etc/ssh/sshd_config.d/01-rdf-hardening.conf",
+        "/etc/ssh/sshd_config.d/50-cloud-init.conf",
+        "/etc/ssh/sshd_config.d/50-cloudimg-settings.conf",
+        "/etc/ssh/sshd_config.d/60-cloudimg-settings.conf",
+        "dpkg-query openssh-server",
+        "sshd -T",
+        "sshd binary present"
+      ],
+      "title": "SSH root login disabled"
+    },
+    "SSH-002": {
+      "check_id": "SSH-002",
+      "collected_at": "2026-12-08T08:09:18Z",
+      "collector_status": "OK",
+      "errors": [],
+      "evidence": {
+        "config_files": [
+          "/etc/ssh/sshd_config",
+          "/etc/ssh/sshd_config.d/01-rdf-hardening.conf",
+          "/etc/ssh/sshd_config.d/50-cloud-init.conf",
+          "/etc/ssh/sshd_config.d/50-cloudimg-settings.conf",
+          "/etc/ssh/sshd_config.d/60-cloudimg-settings.conf"
+        ],
+        "kbd_interactive_authentication": "no",
+        "match_overrides": [],
+        "method": "sshd -T",
+        "password_authentication": "no",
+        "sshd_installed": true,
+        "value_origin": {
+          "kbd_interactive_authentication": "effective (sshd -T)",
+          "password_authentication": "effective (sshd -T)"
+        }
+      },
+      "limitations": [],
+      "sources": [
+        "/etc/ssh/sshd_config",
+        "/etc/ssh/sshd_config.d/01-rdf-hardening.conf",
+        "/etc/ssh/sshd_config.d/50-cloud-init.conf",
+        "/etc/ssh/sshd_config.d/50-cloudimg-settings.conf",
+        "/etc/ssh/sshd_config.d/60-cloudimg-settings.conf",
+        "dpkg-query openssh-server",
+        "sshd -T",
+        "sshd binary present"
+      ],
+      "title": "SSH password authentication disabled"
+    },
+    "SSH-003": {
+      "check_id": "SSH-003",
+      "collected_at": "2026-12-08T08:09:18Z",
+      "collector_status": "OK",
+      "errors": [],
+      "evidence": {
+        "applicable": true,
+        "client_alive_interval": 300,
+        "config_files": [
+          "/etc/ssh/sshd_config",
+          "/etc/ssh/sshd_config.d/01-rdf-hardening.conf",
+          "/etc/ssh/sshd_config.d/50-cloud-init.conf",
+          "/etc/ssh/sshd_config.d/50-cloudimg-settings.conf",
+          "/etc/ssh/sshd_config.d/60-cloudimg-settings.conf"
+        ],
+        "login_grace_time": 60,
+        "match_overrides": [],
+        "max_auth_tries": 4,
+        "method": "sshd -T",
+        "na_reason": null,
+        "permit_empty_passwords": "no",
+        "sshd_installed": true,
+        "value_origin": {
+          "clientaliveinterval": "effective (sshd -T)",
+          "logingracetime": "effective (sshd -T)",
+          "maxauthtries": "effective (sshd -T)",
+          "permitemptypasswords": "effective (sshd -T)",
+          "x11forwarding": "effective (sshd -T)"
+        },
+        "x11_forwarding": "no"
+      },
+      "limitations": [],
+      "sources": [
+        "/etc/ssh/sshd_config",
+        "/etc/ssh/sshd_config.d/01-rdf-hardening.conf",
+        "/etc/ssh/sshd_config.d/50-cloud-init.conf",
+        "/etc/ssh/sshd_config.d/50-cloudimg-settings.conf",
+        "/etc/ssh/sshd_config.d/60-cloudimg-settings.conf",
+        "dpkg-query openssh-server",
+        "sshd -T",
+        "sshd binary present"
+      ],
+      "title": "SSH session hardening (auth tries, empty passwords, X11, timeouts)"
+    },
+    "SSH-004": {
+      "check_id": "SSH-004",
+      "collected_at": "2026-12-08T08:09:18Z",
+      "collector_status": "OK",
+      "errors": [],
+      "evidence": {
+        "applicable": true,
+        "files": {
+          "/etc/ssh/sshd_config": {
+            "gid": 0,
+            "group": "root",
+            "mode_octal": "0600",
+            "owner": "root",
+            "uid": 0
+          },
+          "/etc/ssh/sshd_config.d/01-rdf-hardening.conf": {
+            "gid": 0,
+            "group": "root",
+            "mode_octal": "0600",
+            "owner": "root",
+            "uid": 0
+          },
+          "/etc/ssh/sshd_config.d/50-cloud-init.conf": {
+            "gid": 0,
+            "group": "root",
+            "mode_octal": "0600",
+            "owner": "root",
+            "uid": 0
+          },
+          "/etc/ssh/sshd_config.d/50-cloudimg-settings.conf": {
+            "gid": 0,
+            "group": "root",
+            "mode_octal": "0600",
+            "owner": "root",
+            "uid": 0
+          },
+          "/etc/ssh/sshd_config.d/60-cloudimg-settings.conf": {
+            "gid": 0,
+            "group": "root",
+            "mode_octal": "0600",
+            "owner": "root",
+            "uid": 0
+          }
+        },
+        "na_reason": null
+      },
+      "limitations": [],
+      "sources": [
+        "os.stat() of /etc/ssh/sshd_config and sshd_config.d/*.conf"
+      ],
+      "title": "sshd configuration file permissions"
+    },
+    "SUDO-001": {
+      "check_id": "SUDO-001",
+      "collected_at": "2026-12-08T08:09:19Z",
+      "collector_status": "OK",
+      "errors": [],
+      "evidence": {
+        "applicable": true,
+        "logfile": "/var/log/sudo.log",
+        "logfile_set": true,
+        "na_reason": null,
+        "no_authenticate_rules": [],
+        "nopasswd_rules": [
+          "runner@/etc/sudoers.d/runner"
+        ],
+        "use_pty": true
+      },
+      "limitations": [
+        "sudoers.d files unreadable without root are reported as errors."
+      ],
+      "sources": [
+        "/etc/sudoers",
+        "/etc/sudoers.d/01-rdf",
+        "/etc/sudoers.d/90-cloud-init-users",
+        "/etc/sudoers.d/README",
+        "/etc/sudoers.d/runner"
+      ],
+      "title": "sudo configured for accountability"
+    },
+    "SVC-001": {
+      "check_id": "SVC-001",
+      "collected_at": "2026-12-08T08:09:18Z",
+      "collector_status": "OK",
+      "errors": [],
+      "evidence": {
+        "enabled_units": [
+          "ModemManager",
+          "apparmor",
+          "apport-forward",
+          "auditd",
+          "blk-availability",
+          "cloud-config",
+          "cloud-final",
+          "cloud-init",
+          "cloud-init-hotplugd",
+          "cloud-init-local",
+          "console-setup",
+          "cron",
+          "dm-event",
+          "dmesg",
+          "e2scrub_reap",
+          "ephemeral-disk-warning",
+          "finalrd",
+          "getty@",
+          "grub-common",
+          "grub-initrd-fallback",
+          "haveged",
+          "hosted-compute-agent",
+          "hv-fcopy-daemon",
+          "hv-kvp-daemon",
+          "hv-vss-daemon",
+          "iscsid",
+          "keyboard-setup",
+          "lvm2-lvmpolld",
+          "lvm2-monitor",
+          "lxd-installer",
+          "multipathd",
+          "networkd-dispatcher",
+          "nvmefc-boot-connections",
+          "nvmf-autoconnect",
+          "open-iscsi",
+          "open-vm-tools",
+          "php8.3-fpm",
+          "podman",
+          "podman-auto-update",
+          "podman-clean-transient",
+          "podman-restart",
+          "pollinate",
+          "primer",
+          "rsyslog",
+          "secureboot-db",
+          "setvtrgb",
+          "snapd",
+          "snapd.apparmor",
+          "snapd.autoimport",
+          "snapd.core-fixup",
+          "snapd.recovery-chooser-trigger",
+          "snapd.seeded",
+          "snapd.system-shutdown",
+          "ssh",
+          "ssl-cert",
+          "sysstat",
+          "systemd-networkd",
+          "systemd-networkd-wait-online",
+          "systemd-pstore",
+          "systemd-resolved",
+          "systemd-timesyncd",
+          "ua-reboot-cmds",
+          "ubuntu-advantage",
+          "udisks2",
+          "ufw",
+          "unattended-upgrades",
+          "uuidd",
+          "vgauth",
+          "walinuxagent",
+          "walinuxagent-network-setup"
+        ],
+        "running_units": [
+          "ModemManager",
+          "auditd",
+          "cloud-init-hotplugd",
+          "cron",
+          "dbus",
+          "dm-event",
+          "getty@tty1",
+          "haveged",
+          "hosted-compute-agent",
+          "hv-kvp-daemon",
+          "iscsid",
+          "lvm2-lvmpolld",
+          "lxd-installer",
+          "multipathd",
+          "networkd-dispatcher",
+          "php8.3-fpm",
+          "podman",
+          "polkit",
+          "rsyslog",
+          "serial-getty@ttyS0",
+          "snapd",
+          "ssh",
+          "syslog",
+          "systemd-coredump",
+          "systemd-fsckd",
+          "systemd-initctl",
+          "systemd-journald",
+          "systemd-journald-dev-log",
+          "systemd-logind",
+          "systemd-networkd",
+          "systemd-resolved",
+          "systemd-rfkill",
+          "systemd-sysext",
+          "systemd-timesyncd",
+          "systemd-udevd",
+          "systemd-udevd-control",
+          "systemd-udevd-kernel",
+          "udisks2",
+          "unattended-upgrades",
+          "user@1001",
+          "uuidd",
+          "walinuxagent"
+        ]
+      },
+      "limitations": [
+        "Only systemd units are inspected; processes started outside systemd are not detected."
+      ],
+      "sources": [
+        "systemctl list-unit-files (enabled)",
+        "systemctl list-units (running/listening)"
+      ],
+      "title": "No prohibited network services running or enabled"
+    },
+    "TIME-001": {
+      "check_id": "TIME-001",
+      "collected_at": "2026-12-08T08:09:19Z",
+      "collector_status": "OK",
+      "errors": [],
+      "evidence": {
+        "active_count": 1,
+        "active_daemons": [
+          "systemd-timesyncd"
+        ],
+        "ntp_synchronized": true
+      },
+      "limitations": [],
+      "sources": [
+        "systemctl is-active systemd-timesyncd/chrony/ntp/ntpsec",
+        "timedatectl show"
+      ],
+      "title": "Time synchronisation active"
+    },
+    "UPD-001": {
+      "check_id": "UPD-001",
+      "collected_at": "2026-12-08T08:09:18Z",
+      "collector_status": "OK",
+      "errors": [],
+      "evidence": {
+        "allowed_origins": [
+          "${distro_id}:${distro_codename}",
+          "${distro_id}:${distro_codename}-security",
+          "${distro_id}ESM:${distro_codename}-infra-security",
+          "${distro_id}ESMApps:${distro_codename}-apps-security"
+        ],
+        "method": "apt-config dump",
+        "package_installed": true,
+        "periodic_enable": null,
+        "security_origin": true,
+        "unattended_upgrade": 1,
+        "update_package_lists": 1,
+        "update_timer_enabled": true,
+        "upgrade_timer_active": true,
+        "upgrade_timer_enabled": true
+      },
+      "limitations": [],
+      "sources": [
+        "apt-config dump",
+        "dpkg-query unattended-upgrades",
+        "systemctl is-active apt-daily-upgrade.timer",
+        "systemctl is-enabled apt-daily-upgrade.timer",
+        "systemctl is-enabled apt-daily.timer"
+      ],
+      "title": "Automatic security updates enabled"
+    },
+    "USR-001": {
+      "check_id": "USR-001",
+      "collected_at": "2026-12-08T08:09:19Z",
+      "collector_status": "OK",
+      "errors": [],
+      "evidence": {
+        "default_umask": "027",
+        "tmout": 900,
+        "tmout_sources": {
+          "/etc/profile.d/60-rdf-hardening.sh": 900
+        },
+        "umask_sources": {
+          "/etc/login.defs": "027",
+          "/etc/profile.d/60-rdf-hardening.sh": "027"
+        }
+      },
+      "limitations": [
+        "Static analysis of shell start-up files; per-user overrides in home directories are not read."
+      ],
+      "sources": [
+        "/etc/bash.bashrc",
+        "/etc/login.defs",
+        "/etc/profile",
+        "/etc/profile.d/01-locale-fix.sh",
+        "/etc/profile.d/60-rdf-hardening.sh",
+        "/etc/profile.d/Z97-byobu.sh",
+        "/etc/profile.d/Z99-cloud-locale-test.sh",
+        "/etc/profile.d/Z99-cloudinit-warnings.sh",
+        "/etc/profile.d/apps-bin-path.sh",
+        "/etc/profile.d/bash_completion.sh",
+        "/etc/profile.d/debuginfod.sh",
+        "/etc/profile.d/gawk.sh",
+        "/etc/profile.d/linux-base-sgx.sh"
+      ],
+      "title": "Default user umask and idle shell timeout"
+    }
+  },
+  "collected_at": "2026-12-08T08:09:19Z",
+  "collection_ms": 1315.5,
+  "collector_version": "rdf-collector-2.0",
+  "data_origin": "HOST",
+  "policy_params": {
+    "banner_required": true,
+    "file_baseline": {
+      "/etc/group": {
+        "groups": [
+          "root"
+        ],
+        "max_mode": "0644",
+        "owner": "root"
+      },
+      "/etc/gshadow": {
+        "groups": [
+          "root",
+          "shadow"
+        ],
+        "max_mode": "0640",
+        "owner": "root"
+      },
+      "/etc/passwd": {
+        "groups": [
+          "root"
+        ],
+        "max_mode": "0644",
+        "owner": "root"
+      },
+      "/etc/shadow": {
+        "groups": [
+          "root",
+          "shadow"
+        ],
+        "max_mode": "0640",
+        "owner": "root"
+      }
+    },
+    "firewall_allowed_default_incoming": [
+      "deny",
+      "reject"
+    ],
+    "firewall_tool": "ufw",
+    "fs_unused_modules": [
+      "cramfs",
+      "freevxfs",
+      "hfs",
+      "hfsplus",
+      "jffs2",
+      "udf"
+    ],
+    "kernel_ip_forward_allowed": false,
+    "lockout_max_deny": 5,
+    "lockout_min_unlock_time": 900,
+    "password_max_days": 365,
+    "password_min_classes": 3,
+    "password_min_days": 1,
+    "password_min_length": 14,
+    "pkg_max_lists_age_days": 7,
+    "pkg_max_pending_security": 0,
+    "services_allowlist": [],
+    "services_allowlist_mode": false,
+    "services_denylist": [
+      "telnet",
+      "telnetd",
+      "inetutils-telnetd",
+      "rsh",
+      "rlogin",
+      "rexec",
+      "vsftpd",
+      "proftpd",
+      "pure-ftpd",
+      "tftpd-hpa",
+      "xinetd",
+      "avahi-daemon",
+      "cups",
+      "cups-browsed",
+      "snmpd",
+      "rpcbind",
+      "nfs-server",
+      "smbd",
+      "nmbd",
+      "slapd",
+      "isc-dhcp-server",
+      "squid",
+      "dovecot"
+    ],
+    "shell_max_tmout": 900,
+    "ssh_absent_is_compliant": true,
+    "ssh_allowed_permit_root_login": [
+      "no"
+    ],
+    "ssh_max_auth_tries": 4,
+    "ssh_max_client_alive_interval": 900,
+    "ssh_max_login_grace_time": 60,
+    "ssh_password_authentication_allowed": false,
+    "sudo_nopasswd_allowed": [
+      "runner",
+      "vagrant"
+    ],
+    "tmp_required_options": [
+      "nodev",
+      "nosuid",
+      "noexec"
+    ],
+    "updates_require_security_origin": true,
+    "updates_require_timer": true,
+    "user_min_umask": "027"
+  },
+  "schema_version": "1.0"
+}

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 from pathlib import Path
 from typing import Any
 
@@ -70,7 +71,8 @@ def load_risk_model(path: Path | None = None) -> dict[str, Any]:
 
 
 def load_asset_policy(path: Path | None = None) -> dict[str, Any]:
-    cfg = _load_json(path or CONFIG_DIR / "asset_policy.json")
+    env = os.environ.get("RDF_ASSET_POLICY")
+    cfg = _load_json(path or (Path(env) if env else CONFIG_DIR / "asset_policy.json"))
     for key in ("assets", "policy_params", "collector"):
         if key not in cfg:
             raise ConfigError(f"asset_policy.json missing key: {key}")

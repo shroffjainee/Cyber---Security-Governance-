@@ -1,17 +1,19 @@
 # Continuous Compliance Monitoring and Risk Drift Detection Framework for Proactive Cybersecurity Governance
 
-A local, zero-cost framework that:
+M.Tech Cyber Security dissertation project. A local, zero-cost framework that:
 
 1. collects Linux (Ubuntu) security-configuration evidence, read-only;
-2. evaluates eight controls with **Open Policy Agent / Rego**;
+2. evaluates 25 controls with **Open Policy Agent / Rego**, each mapped to CIS Ubuntu 24.04, NIST SP 800-53
+   and ISO/IEC 27001:2022;
 3. stores every assessment in **SQLite** and detects **configuration drift** between snapshots;
-4. imports **Greenbone Community Edition / OpenVAS** reports (XML or CSV);
+4. imports **Greenbone Community Edition / OpenVAS** reports (XML or CSV) and weights them with public
+   threat intelligence (**CISA KEV**, **FIRST EPSS**, **NVD**);
 5. computes an **explainable 0–100 risk-priority score** `R = 0.45V + 0.25C + 0.20D + 0.10A`;
 6. detects and explains **risk drift** `ΔR = R_t − R_(t−1)`;
 7. shows real stored results and trends in a **Streamlit** dashboard.
 
 ```
-Ubuntu asset ─► collector/ (read-only, 8 checks) ─► normalized JSON evidence (schema-validated)
+Ubuntu asset ─► collector/ (read-only, 25 checks) ─► normalized JSON evidence (schema-validated)
    ─► policy_engine/ → `opa eval` → policies/compliance.rego ─► storage/ SQLite (run + snapshot + results)
    ─► drift/ (configuration drift) ─► vulnerability/ (Greenbone import) ─► risk/ (score, risk drift,
    explanations) ─► app.py (Streamlit, read-only DB connection)
@@ -52,7 +54,7 @@ pip install -r requirements.txt
 curl -L -o opa https://github.com/open-policy-agent/opa/releases/download/v1.4.2/opa_linux_amd64_static
 chmod 755 opa && sudo mv opa /usr/local/bin/opa
 opa version
-opa check --strict policies/ && opa test policies/ -v      # 22 Rego unit tests
+opa check --strict policies/ && opa test policies/ -v      # Rego unit tests
 ```
 Alternatively put the binary at `./bin/opa` or set `RDF_OPA_PATH=/path/to/opa`.
 
@@ -86,7 +88,7 @@ python cli.py --db data/demo_synthetic.sqlite3 build-site   # SYNTHETIC demo con
 `docs/index.html` is one self-contained file (no server, no internet needed): Mission Control,
 Compliance Monitoring, Configuration Drift, Vulnerability Intake, Risk Prioritisation, Risk Drift,
 Explanations, Scenario Evaluation, Baseline Comparison, History & Data Quality — dark/light theme,
-mobile layout. Header text comes from `config/project_meta.json`.
+mobile layout. Edit `config/project_meta.json` (name, enrolment, guide) before building.
 
 **Publish it free with GitHub Pages:** push the project to GitHub → repository *Settings → Pages* →
 *Source: Deploy from a branch* → branch `main`, folder `/docs` → Save. After a minute the console is live at
@@ -106,10 +108,11 @@ Other commands:
 | `python cli.py demo` | Build the **SYNTHETIC** demo DB `data/demo_synthetic.sqlite3`; view with `RDF_DB=data/demo_synthetic.sqlite3 streamlit run app.py` |
 | `python cli.py evaluate-scenarios` | Run the 17 reproducible evaluation scenarios → `evaluation/results/` |
 | `python cli.py evaluate-baselines` | CVSS-only vs compliance-only vs proposed on a synthetic portfolio |
-| `python cli.py monitor --asset-id ID --interval 3600` | **Continuous monitoring**: re-assess every N seconds until Ctrl+C (`--count N` to stop after N cycles) |
-| `sudo TRIALS=3 bash lab/drift_experiment.sh all` | **Controlled drift experiment on a lab host** (REAL evidence): harden → 8 injected misconfigurations → remediation, assessed after every step |
-| `python cli.py --db data/real_lab.sqlite3 lab-report` | Compare the experiment runs with the known ground truth → `evaluation/results/lab_experiment.md` |
-| `python cli.py figures` | Generate the research-paper figures (PNG) → `figures/` |
+| `python cli.py fetch-intel` / `import-intel --kind kev\|epss\|nvd --file F` | Download or import CISA KEV, FIRST EPSS, NVD CVSS |
+| `python cli.py ingest --data-dir lab_data` | Replay lab evidence and Greenbone reports in time order |
+| `python cli.py evaluate-lab --truth-dir lab_data/truth` | Precision, recall and latency against the lab ground truth |
+| `python cli.py ahp --responses F [--apply]` | Component weights from expert pairwise comparisons (AHP) |
+| `python cli.py expert-build` / `expert-analyze` | Blind expert ranking questionnaire and its analysis |
 
 Continuous monitoring: schedule the assessment, e.g. root's crontab
 `0 */6 * * * cd /opt/risk_drift_framework && .venv/bin/python cli.py assess --asset-id ubuntu-vm-01 >> data/assess.log 2>&1`.
@@ -117,25 +120,31 @@ Continuous monitoring: schedule the assessment, e.g. root's crontab
 Running without root works, but `sshd -T` and `ufw status` are unavailable: the collector falls back to
 configuration files, records a limitation, and anything it cannot establish becomes UNKNOWN.
 
-## 5. The eight checks
+## 5. The 25 checks
 
-| ID | Control | Primary evidence | Fallback | Default expectation |
-|---|---|---|---|---|
-| SSH-001 | Root login disabled | `sshd -T` | sshd_config + `Include` (first value wins), OpenSSH defaults, Match blocks reported | `PermitRootLogin no` |
-| SSH-002 | Password auth disabled | `sshd -T` | as above (catches `50-cloud-init.conf`) | `PasswordAuthentication no`, `KbdInteractiveAuthentication no` |
-| FW-001 | UFW active, default-deny | `ufw status verbose` | ufw.conf + /etc/default/ufw + `systemctl is-active ufw` | active; incoming deny/reject |
-| SVC-001 | No prohibited services | `systemctl list-units` / `list-unit-files` (services+sockets) | — | none in denylist (optional allowlist mode) |
-| FILE-001 | passwd/shadow/group/gshadow | `os.stat` metadata only | — | owner root; group in baseline; mode ≤ 0644 / 0640 |
-| PWD-001 | Password quality & ageing | pam.d/common-password, pwquality.conf(.d), login.defs | libpwquality defaults | pwquality on, minlen ≥ 14, classes ≥ 3, max days ≤ 365, min days ≥ 1 |
-| LOCK-001 | Account lockout | pam.d/common-auth, common-account, faillock.conf | pam_faillock defaults | preauth+authfail+account, deny 1–5, unlock 0 or ≥ 900 s |
-| UPD-001 | Automatic security updates | `dpkg-query`, `apt-config dump`, timers | apt.conf.d parsing | installed, periodic ≥ 1, `-security` origin, timer enabled |
+| Area | Checks |
+|---|---|
+| SSH | SSH-001 root login · SSH-002 password auth · SSH-003 session hardening (MaxAuthTries, empty passwords, X11, timeouts) · SSH-004 config file permissions |
+| Network | FW-001 UFW default-deny · SVC-001 prohibited services · KRN-001 kernel network parameters |
+| Accounts | ACC-001 single UID 0, shadowed passwords · PWD-001 password quality/ageing · LOCK-001 lockout · SUDO-001 sudo accountability · USR-001 umask and idle timeout |
+| Files | FILE-001 account database permissions · FILE-002 sticky bit on temp dirs · CRON-001 cron permissions · FS-001 /tmp and /dev/shm mount options · FS-002 unused filesystem modules |
+| System | KRN-002 ASLR, ptrace, core dumps · MAC-001 AppArmor · BAN-001 login banners |
+| Accountability | AUD-001 auditd · LOG-001 persistent logging · TIME-001 time sync |
+| Patching | UPD-001 automatic security updates · PKG-001 no pending security updates |
 
-Purpose, remediation text and severities live in `core/catalog.py`; full details and limitations in
-[docs/CHECKS.md](docs/CHECKS.md). Statuses: **COMPLIANT, NON_COMPLIANT, UNKNOWN** (evidence missing or
+Purpose, remediation text and severities live in `core/catalog.py`; evidence, limitations and the full
+CIS / NIST / ISO mapping table are in [docs/CHECKS.md](docs/CHECKS.md). The web console and the Streamlit app
+show a compliance percentage per framework. Statuses: **COMPLIANT, NON_COMPLIANT, UNKNOWN** (evidence missing or
 inconclusive), **ERROR** (collector failed). A stock Ubuntu install is normally NON_COMPLIANT on
 PWD-001, LOCK-001 and often UPD-001/FW-001 — that is expected.
 
-## 6. Greenbone / OpenVAS
+## 6. Real lab dataset
+
+[lab/README.md](lab/README.md) builds the evaluation dataset: three hardened Ubuntu 24.04 VMs (Vagrant),
+collection every 15 minutes, a seeded campaign of 23 reversible misconfigurations with a ground-truth log,
+daily Greenbone scans, and the commands that turn it into precision / recall / latency tables.
+
+## 7. Greenbone / OpenVAS
 
 See [docs/GREENBONE.md](docs/GREENBONE.md): installation (Greenbone Community Containers), creating an
 **authorized** scan of your own lab VM, exporting the report as **XML** (preferred) or **CSV Results**,
@@ -143,10 +152,10 @@ and importing. The importer never starts scans and never calls an API; it parses
 `defusedxml`, de-duplicates by (NVT OID, host, port), keeps missing CVSS as NULL, marks false positives,
 refuses duplicate files/report ids, and rejects malformed or unsafe XML.
 
-## 7. Tests
+## 8. Tests
 
 ```bash
-pytest -q                     # 152 tests; OPA-dependent ones are skipped if opa is missing
+pytest -q                     # 302 tests; OPA-dependent ones are skipped if opa is missing
 opa test policies/ -v         # Rego unit tests
 python cli.py evaluate-scenarios
 ```
@@ -156,7 +165,7 @@ Suites: `test_collector.py` (fixture filesystems + fake command runner, no host 
 `test_database.py`, `test_greenbone_importer.py`, `test_integration.py` (scenarios, CLI, every dashboard
 page via Streamlit `AppTest`).
 
-## 8. Project layout
+## 9. Project layout
 
 ```
 app.py                     Streamlit dashboard (9 pages, read-only DB connection)
@@ -173,15 +182,14 @@ vulnerability/greenbone_importer.py
 risk/                      risk_score.py, risk_explanation.py (risk drift), prioritization.py
 storage/                   schema.sql, database.py
 evaluation/                synthetic.py (fixtures), scenarios.py, baselines.py, demo.py, results/
-sample_data/               synthetic/ fixtures + real collections (build sandbox, hardened lab container)
-lab/drift_experiment.sh    controlled drift experiment on an authorised lab host (REAL evidence)
-figures/, paper_figures/   generated paper figures + numbered figure set with captions
-screenshots/               dashboard and terminal screenshots
+sample_data/               synthetic/ fixtures, threat_intel/ (CISA KEV snapshot), one real container collection
+lab/                       Vagrantfile, hardening + cron provisioning, misconfiguration campaign, Greenbone export
+tools/                     build_control_mappings.py (CIS/NIST mapping from ComplianceAsCode)
 docs/                      CHECKS, RISK_MODEL, GREENBONE, EVALUATION, ACCEPTANCE_CHECKLIST
 tests/
 ```
 
-## 9. Troubleshooting
+## 10. Troubleshooting
 
 | Symptom | Cause / fix |
 |---|---|
@@ -197,38 +205,20 @@ tests/
 | Dashboard empty | Point it at the right DB (`RDF_DB=...` or the sidebar field). |
 | `database is locked` | Another writer is running (cron + manual). SQLite waits 10 s; retry. |
 
-## 10. Verification status (what was actually run)
+## 11. Verification status
 
-Verified in an Ubuntu 24.04 environment (Python 3.13, OPA 1.4.2, Streamlit 1.5x):
-* `pytest`: **152 passed** with OPA (91 passed / 61 skipped without OPA). `opa check --strict` and `opa test policies/`: 22/22.
-* 17/17 evaluation scenarios pass (SYNTHETIC evidence, real OPA, real pipeline).
-* **Controlled lab drift experiment — REAL evidence** (`lab/drift_experiment.sh`, 3 trials × 12
-  assessments on `lab-ubuntu-container`, an Ubuntu 24.04 container with OpenSSH, UFW, libpam-pwquality,
-  pam_faillock and unattended-upgrades installed): all eight controls were hardened to COMPLIANT, then
-  each was broken in turn and finally remediated. Result (`evaluation/results/lab_experiment.md`):
-  **24/24 injected changes detected, 0 false drift events, 0 drift in no-change runs, 24/24
-  remediations recognised**; risk rose 13.6 → 95.5 and fell by 81.8 after remediation.
-* Root and non-root collections of the same configuration produce no false drift (collection method is
-  stored but excluded from drift comparison).
-* All nine dashboard pages render without exceptions (Streamlit AppTest + real browser screenshots in
-  `screenshots/`).
+Verified in the development environment (Ubuntu 24.04 container, Python 3.13, OPA 1.4.2):
+* `pytest`: **302 passed** with OPA; 131 passed / 171 skipped without OPA.
+* `opa check --strict` and `opa test policies/`: all Rego tests pass.
+* 17/17 synthetic evaluation scenarios pass.
+* The collector runs on a real Linux system and gives sensible results for all 25 checks; checks that need
+  systemd, sshd or UFW report UNKNOWN/ERROR there, never COMPLIANT.
+* The misconfiguration engine was run for real on that system: injected faults were detected on the
+  target check only, and reverting restored the original state.
+* The web console renders without script errors on desktop and mobile widths.
 
-**Still requires your environment:** a full Ubuntu VM with systemd as PID 1 (in the container,
-SVC-001 reads running services from `/proc` because systemd is not PID 1); a **real Greenbone scan**
-export (the importer is tested only against synthetic files shaped like Greenbone XML/CSV, so V is
-missing for the real lab data and those scores are PARTIAL); multi-week continuous monitoring.
+Still to be done in the lab (see [lab/README.md](lab/README.md)): the multi-day run on full Ubuntu VMs with
+systemd, OpenSSH and UFW; a real Greenbone export; EPSS download; expert answers for AHP and the ranking study.
+Report only results you have reproduced yourself.
 
-### Which parts use real data and which use synthetic data
-
-| Part | Data | Where |
-|---|---|---|
-| Evidence collection (8 checks), OPA evaluation, SQLite history | **REAL** (lab host) | `data/real_lab.sqlite3`, `sample_data/host_evidence_lab_container_hardened.json` |
-| Configuration drift, risk score (C, D, A), risk drift ΔR, explanations | **REAL** (lab host) | same; `evaluation/results/lab_experiment.*` |
-| Vulnerability component V / Greenbone import | SYNTHETIC report files | `sample_data/synthetic/greenbone_*` |
-| 17 evaluation scenarios | SYNTHETIC evidence through the real pipeline | `evaluation/results/scenario_results.csv` |
-| Baseline comparison (CVSS-only vs compliance-only vs proposed) | SYNTHETIC 6-asset portfolio | `evaluation/results/baseline_comparison.*` |
-| Dashboard showcase DB | both, every row labelled HOST / SYNTHETIC | `data/showcase.sqlite3` |
-
-Do not report any experimental result that you have not reproduced yourself.
-See [docs/ACCEPTANCE_CHECKLIST.md](docs/ACCEPTANCE_CHECKLIST.md), [docs/EVALUATION.md](docs/EVALUATION.md)
-and `paper_figures/FIGURE_LIST.md`.
+See [docs/ACCEPTANCE_CHECKLIST.md](docs/ACCEPTANCE_CHECKLIST.md) and [docs/EVALUATION.md](docs/EVALUATION.md).

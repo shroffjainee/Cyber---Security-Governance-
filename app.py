@@ -15,6 +15,7 @@ import streamlit as st
 
 from core.catalog import CHECKS
 from core.config import DEFAULT_DB_PATH, load_risk_model
+from core.frameworks import all_frameworks, load_mappings
 from core.timeutil import parse_iso, utc_now
 from risk.prioritization import kendall_tau, prioritization_table, top_k_overlap
 from storage.database import Database, DatabaseError
@@ -73,11 +74,6 @@ def df(rows: list[dict]) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def show(frame: pd.DataFrame) -> pd.DataFrame:
-    """Display copy: empty cells as an em dash instead of 'None'."""
-    return frame.astype(object).where(frame.notna(), "—")
-
-
 def origin_badge(origin: str) -> str:
     return "🧪 SYNTHETIC" if origin == "SYNTHETIC" else "🖥️ HOST"
 
@@ -85,21 +81,7 @@ def origin_badge(origin: str) -> str:
 # ------------------------------------------------------------------ sidebar
 st.sidebar.markdown(f'<div class="rdf-brand">{BRAND_SVG}<div><b>RDF</b><small>Risk Drift Monitor</small></div></div>',
                     unsafe_allow_html=True)
-def db_choices() -> list[str]:
-    """Databases the viewer may open: $RDF_DB (set by the operator) and *.sqlite3 files in data/.
-    Free-text paths are not accepted, so a public deployment cannot be pointed at arbitrary files."""
-    data_dir = Path(__file__).resolve().parent / "data"
-    found = sorted(data_dir.glob("*.sqlite3"))
-    preferred = [data_dir / "rdf.sqlite3", data_dir / "showcase.sqlite3"]
-    ordered = [p for p in preferred if p in found] + [p for p in found if p not in preferred]
-    out = [str(p) for p in ordered]
-    env = os.environ.get("RDF_DB")
-    if env:
-        out = [env] + [p for p in out if Path(p).resolve() != Path(env).resolve()]
-    return out or [str(DEFAULT_DB_PATH)]
-
-
-db_path = st.sidebar.selectbox("SQLite database", db_choices(), format_func=lambda p: Path(p).name)
+db_path = st.sidebar.text_input("SQLite database", os.environ.get("RDF_DB", str(DEFAULT_DB_PATH)))
 if not Path(db_path).exists():
     st.title("Continuous Compliance Monitoring & Risk Drift Detection")
     st.info(f"No database found at `{db_path}`.\n\nCreate one with `python cli.py init-db` and run "
@@ -169,17 +151,13 @@ if page == PAGES[0]:
                      "last assessment": run["started_at"] if run else "none"})
     s = latest_score(asset_id)
     c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Risk score", "—" if not s or s["score"] is None else f"{s['score']:.1f}",
+    c1.metric("Risk score (selected asset)", "—" if not s or s["score"] is None else f"{s['score']:.1f}",
               help="Prototype 0-100 priority indicator, not a probability of compromise.")
     c2.metric("Band", (s or {}).get("band") or "—")
     c3.metric("Score status", (s or {}).get("status") or "no score")
     rd = db.query("SELECT delta, direction FROM risk_drift_events WHERE asset_id=? ORDER BY event_id DESC LIMIT 1", (asset_id,))
-    if rd and rd[0]["delta"] is not None:
-        d = rd[0]["delta"]
-        c4.metric("Last ΔR", rd[0]["direction"].replace("_", " ").title(), help="ΔR = R_t − R_t−1 (latest comparable scores)",
-                  delta=None if abs(d) < 0.005 else f"{d:+.2f}", delta_color="inverse")
-    else:
-        c4.metric("Last ΔR", (rd[0]["direction"].replace("_", " ").title() if rd else "—"))
+    c4.metric("Last risk drift", rd[0]["direction"] if rd else "—",
+              delta=None if not rd or rd[0]["delta"] is None else f"{rd[0]['delta']:+.2f}", delta_color="inverse")
     if s and s["warnings"]:
         for w in s["warnings"]:
             st.warning(w)
@@ -201,6 +179,12 @@ elif page == PAGES[1]:
     st.caption(f"Policy {run['policy_version']} · OPA {run['opa_version']} · collector {run['collector_version']} · "
                f"{origin_badge(run['data_origin'])}")
     if results:
+        fw = all_frameworks({cid: r["status"] for cid, r in results.items()})
+        cols = st.columns(len(fw))
+        for col, f in zip(cols, fw.values()):
+            col.metric(f["framework"], "–" if f["percent"] is None else f"{f['percent']:.0f}%",
+                       help=f"{f['passed']} pass · {f['failed']} fail · {f['undetermined']} undetermined of "
+                            f"{f['controls_total']} mapped controls. A control passes only if every mapped check passes.")
         st.dataframe(df([{"check": cid, "title": r["title"], "status": STATUS_ICON[r["status"]],
                           "collector": r["collector_status"], "reason": r["reason"]} for cid, r in results.items()]),
                      width="stretch", hide_index=True)
@@ -210,6 +194,11 @@ elif page == PAGES[1]:
             continue
         with st.expander(f"{cid} — {r['title']} — {STATUS_ICON[r['status']]}"):
             st.markdown(f"**Purpose:** {CHECKS[cid]['purpose']}")
+            m = load_mappings()["checks"].get(cid)
+            if m:
+                st.markdown("**Maps to:** " + (("CIS " + ", ".join(c["id"] for c in m["cis"])) if m["cis"] else "beyond CIS")
+                            + " · NIST " + ", ".join(sorted({n.split("(")[0] for n in m["nist_800_53"] + m["nist_author_mapped"]}))
+                            + " · ISO 27001 A." + ", A.".join(m["iso_27001_2022"]))
             st.markdown(f"**Expected:** {r['expected']}")
             st.markdown(f"**Actual:** `{json.dumps(r['actual'])}`")
             st.markdown(f"**Reason:** {r['reason']}")
@@ -238,21 +227,14 @@ elif page == PAGES[2]:
     if view.empty:
         st.info("No drift events match the filters.")
     else:
-        # group per day; when all events fall on one day (e.g. a lab experiment) group per assessment run instead
-        if view["detected_at"].str[:10].nunique() > 1:
-            key, xtitle = view["detected_at"].str[:10], "Day"
-        else:
-            key, xtitle = "Run " + view["run_id"].astype(str), "Assessment run"
-        counts = view.assign(bucket=key).groupby(["bucket", "priority"]).size().unstack(fill_value=0)
-        if xtitle == "Assessment run":
-            counts = counts.loc[sorted(counts.index, key=lambda x: int(x.split()[1]))]
+        counts = view.assign(day=view["detected_at"].str[:10]).groupby(["day", "priority"]).size().unstack(fill_value=0)
         fig = go.Figure()
         prio_colors = {"CRITICAL": "#F2575A", "HIGH": "#F28A4B", "MEDIUM": "#E9B949", "LOW": "#73A7FF", "INFO": "#62766F"}
         for p in PRIORITY_ORDER:
             if p in counts:
                 fig.add_bar(x=counts.index, y=counts[p], name=p, marker_color=prio_colors[p],
                             marker_line=dict(width=1, color="rgba(0,0,0,0)"))
-        fig.update_layout(barmode="stack", yaxis_title="Drift events", xaxis_title=xtitle, xaxis_type="category")
+        fig.update_layout(barmode="stack", yaxis_title="Drift events")
         st.plotly_chart(plot_layout(fig, 300), width="stretch")
         st.dataframe(view[["drift_id", "detected_at", "run_id", "previous_run_id", "check_id", "category", "priority",
                            "previous_status", "current_status", "explanation", "previous_value", "current_value"]],
@@ -301,7 +283,8 @@ elif page == PAGES[3]:
 
 elif page == PAGES[4]:
     page_title("Risk prioritisation")
-    st.caption("R = 0.45·V + 0.25·C + 0.20·D + 0.10·A (weights from config/risk_model.json). "
+    _w = (model or {}).get("weights") or {}
+    st.caption("R = " + " + ".join(f"{_w.get(k, '?')}·{k}" for k in "VCDA") + " (weights from config/risk_model.json). "
                "A prototype priority indicator — not a validated probability of exploitation or loss.")
     rows = []
     for a in visible:
@@ -363,7 +346,7 @@ elif page == PAGES[5]:
     st.plotly_chart(plot_layout(fig, 400), width="stretch")
     st.caption("Points are only compared when both scores are valid and share model version and available components; "
                "otherwise the event is BASELINE or NOT_COMPARABLE.")
-    st.dataframe(show(h), width="stretch", hide_index=True)
+    st.dataframe(h, width="stretch", hide_index=True)
 
 elif page == PAGES[6]:
     page_title("Evidence-supported risk explanations")
@@ -387,7 +370,7 @@ elif page == PAGES[6]:
         if part.empty:
             st.caption("No entries.")
         else:
-            st.dataframe(show(part.drop(columns=["kind"])), width="stretch", hide_index=True)
+            st.dataframe(part.drop(columns=["kind"]), width="stretch", hide_index=True)
     refs = sorted({r for r in (ex["evidence_ref"].dropna() if not ex.empty else []) if ":" in r})
     if refs:
         ref = st.selectbox("Open referenced evidence record", refs)
@@ -447,9 +430,9 @@ elif page == PAGES[8]:
     if len(rows) < 2:
         st.info("At least two assets with data are needed for a ranking comparison.")
     t = df(rows)
-    st.dataframe(show(t[["asset_id", "data_origin", "criticality", "max_cvss", "high_findings", "non_compliant",
+    st.dataframe(t[["asset_id", "data_origin", "criticality", "max_cvss", "high_findings", "non_compliant",
                     "undetermined", "risk_score", "risk_status", "rank_cvss_only", "rank_compliance_only",
-                    "rank_proposed"]]) if not t.empty else t, width="stretch", hide_index=True)
+                    "rank_proposed"]] if not t.empty else t, width="stretch", hide_index=True)
     if len(rows) >= 2:
         c1, c2, c3 = st.columns(3)
         c1.metric("Kendall τ proposed vs CVSS-only", kendall_tau([r["rank_proposed"] for r in rows], [r["rank_cvss_only"] for r in rows]))

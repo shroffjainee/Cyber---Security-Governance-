@@ -1,0 +1,39 @@
+# -*- mode: ruby -*-
+# RDF evaluation lab: three hardened Ubuntu 24.04 VMs on a host-only network.
+#
+#   cd lab && vagrant up            # ~20-30 min first time
+#   vagrant status / vagrant ssh lab-web / vagrant destroy -f
+#
+# Needs VirtualBox 7.x and Vagrant 2.4+.  RAM: 3 x 1.5 GB (plus ~8 GB if
+# Greenbone runs on the same laptop).  Collected data lands in ../lab_data/.
+# Environment: RDF_LAB_DAYS (campaign length, default 6), RDF_LAB_SEED (default 2026),
+#              RDF_LAB_START (UTC, default: 1 hour after provisioning).
+
+VMS = {
+  "lab-web" => "192.168.56.11",
+  "lab-db"  => "192.168.56.12",
+  "lab-dev" => "192.168.56.13",
+}
+
+Vagrant.configure("2") do |config|
+  config.vm.box = "bento/ubuntu-24.04"
+  config.vm.box_check_update = false
+  config.vm.synced_folder "..", "/opt/rdf"
+  config.vm.synced_folder "../lab_data", "/lab_data", create: true
+
+  VMS.each do |name, ip|
+    config.vm.define name do |vm|
+      vm.vm.hostname = name
+      vm.vm.network "private_network", ip: ip
+      vm.vm.provider "virtualbox" do |vb|
+        vb.name = "rdf-#{name}"
+        vb.memory = 1536
+        vb.cpus = 1
+      end
+      vm.vm.provision "shell", path: "provision/harden_baseline.sh", args: [name]
+      vm.vm.provision "shell", path: "provision/install_lab_jobs.sh", args: [name],
+        env: { "RDF_LAB_DAYS" => ENV.fetch("RDF_LAB_DAYS", "6"), "RDF_LAB_SEED" => ENV.fetch("RDF_LAB_SEED", "2026"),
+               "RDF_LAB_START" => ENV.fetch("RDF_LAB_START", "") }
+    end
+  end
+end
