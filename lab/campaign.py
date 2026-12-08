@@ -142,6 +142,7 @@ def run_action(h: Host, a: dict[str, Any]) -> tuple[bool, str]:
 def tick(plan_path: Path, state_path: Path, truth_path: Path, now: datetime, h: Host) -> list[dict[str, Any]]:
     plan = json.loads(plan_path.read_text())
     guard(h, plan["asset_id"])
+    state_path.parent.mkdir(parents=True, exist_ok=True)
     state = json.loads(state_path.read_text()) if state_path.exists() else {"done": []}
     done = set(state["done"])
     executed = []
@@ -155,11 +156,13 @@ def tick(plan_path: Path, state_path: Path, truth_path: Path, now: datetime, h: 
         row = {"action_time_utc": when, "asset_id": plan["asset_id"], "episode_id": a["episode_id"],
                "action": a["action"], "injection_id": a["injection_id"], "check_id": check_of(a["injection_id"]),
                "kind": a["kind"], "expected_status_after": expected, "executed_ok": ok, "note": note}
-        _append_truth(truth_path, row)
+        # Mark the action done *before* logging it: if anything fails afterwards, the
+        # action is never executed twice (a repeated fault would corrupt the ground truth).
         done.add(key)
-        executed.append(row)
         state["done"] = sorted(done)
-        state_path.write_text(json.dumps(state, indent=1))   # persist after every action
+        state_path.write_text(json.dumps(state, indent=1))
+        _append_truth(truth_path, row)
+        executed.append(row)
     return executed
 
 

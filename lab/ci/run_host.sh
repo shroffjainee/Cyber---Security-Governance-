@@ -9,7 +9,7 @@ ASSET="$1"; MINUTES="${2:-120}"; SEED="${3:-2026}"
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 DATA="$ROOT/lab_data"
 export RDF_ASSET_POLICY="$ROOT/lab/config/asset_policy.ci.json"
-mkdir -p "$DATA/evidence/$ASSET" "$DATA/truth" "$DATA/plans" "$DATA/oval/$ASSET" "$DATA/meta"
+mkdir -p "$DATA/evidence/$ASSET" "$DATA/truth" "$DATA/plans" "$DATA/oval/$ASSET" "$DATA/meta" /var/lib/rdf-lab
 cd "$ROOT"
 stamp() { date -u +%Y%m%dT%H%M%SZ; }
 log() { echo "[$(date -u +%H:%M:%S)] $*"; }
@@ -58,7 +58,7 @@ END=$(( $(date +%s) + MINUTES * 60 + 60 ))
 NEXT_COLLECT=0
 while [ "$(date +%s)" -lt "$END" ]; do
   python3 lab/campaign.py tick --plan "$DATA/plans/$ASSET.json" --state /var/lib/rdf-lab/state.json \
-    --truth "$DATA/truth/$ASSET.csv" || true
+    --truth "$DATA/truth/$ASSET.csv" || log "campaign tick failed"
   if [ "$(date +%s)" -ge "$NEXT_COLLECT" ]; then
     python3 cli.py collect --asset-id "$ASSET" --out "$DATA/evidence/$ASSET/$(stamp).json" > /dev/null 2>&1 \
       || log "collection failed"

@@ -63,9 +63,9 @@ def load_truth(truth_dir: str | Path) -> list[Episode]:
                                       "applied": None, "reverted": None, "ok": True})
             t = parse_iso(r["action_time_utc"])
             if r["action"] == "APPLY":
-                e["applied"] = t
+                e["applied"] = e["applied"] or t      # first record wins
             else:
-                e["reverted"] = t
+                e["reverted"] = e["reverted"] or t
             e["ok"] = e["ok"] and r["executed_ok"] in ("True", "true", "1")
     return [Episode(**e) for e in rows.values() if e["applied"] is not None]
 

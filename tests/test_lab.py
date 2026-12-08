@@ -105,3 +105,16 @@ def test_actions_sorted_with_reverts_first_at_same_time():
                           "revert_at": "2026-01-01T04:00:00Z"}]}
     seq = [(a["episode_id"], a["action"]) for a in actions(plan)]
     assert seq == [("a", "APPLY"), ("a", "REVERT"), ("b", "APPLY"), ("b", "REVERT")]
+
+
+def test_tick_creates_state_dir_and_never_repeats(lab_root, tmp_path):
+    plan = {"asset_id": "lab-web", "episodes": [
+        {"episode_id": "E1", "injection_id": "banner_os_leak", "kind": "FAULT",
+         "apply_at": "2026-12-10T01:00:00Z", "revert_at": "2026-12-10T03:00:00Z"}]}
+    pp, tp = tmp_path / "plan.json", tmp_path / "truth.csv"
+    sp = tmp_path / "missing" / "dir" / "state.json"            # parent does not exist yet
+    pp.write_text(json.dumps(plan))
+    h = Host(root=str(lab_root), run_commands=False)
+    for minutes in (61, 62, 63):
+        tick(pp, sp, tp, T0 + timedelta(minutes=minutes), h)
+    assert len(list(csv.DictReader(tp.open()))) == 1
